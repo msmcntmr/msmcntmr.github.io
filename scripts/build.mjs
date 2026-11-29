@@ -88,6 +88,8 @@ if (!SITE_URL){
   console.warn('⚠ site.yml has no "url:" set — canonical/OG/sitemap/robots/feed/JSON-LD will be omitted.');
 }
 function abs(pathname){ return SITE_URL ? SITE_URL + pathname : ''; }
+// default page language; articles override it with `lang:` in frontmatter
+const SITE_LANG = String(SITE.lang || 'en').trim();
 
 /* ---------------- helpers ---------------- */
 const esc = s => String(s).replace(/[&<>"']/g, c => ({
@@ -226,6 +228,18 @@ function renderInlineNodes(nodes, ctx){
   }
   return segs;
 }
+// readable text of inline mdast nodes, for descriptions: keeps the words inside
+// emphasis, code and links; drops footnote markers, images and raw html
+function plainText(nodes){
+  return (nodes || []).map(n => {
+    switch (n.type){
+      case 'text': case 'inlineCode': return n.value;
+      case 'break': return ' ';
+      case 'footnoteReference': case 'image': case 'html': return '';
+      default: return n.children ? plainText(n.children) : (n.value || '');
+    }
+  }).join('');
+}
 function inlineHtml(nodes, ctx){
   return renderInlineNodes(nodes, ctx).map(x => x.text ? esc(x.s) : x.s).join('');
 }
@@ -361,8 +375,11 @@ function parseArticle(dir, slugSet){
   if (!fm.title) throw new Error(`${folder}: missing "title:" in frontmatter`);
   const tag = fm.tag == null ? '' : String(fm.tag).trim();
   if (tag && !TAGS.includes(tag)) throw new Error(`${folder}: unknown "tag: ${tag}" in frontmatter (use one of: ${TAGS.join(', ')})`);
+  // page language (BCP 47, e.g. "it", "en-GB"); defaults to the site's
+  const lang = fm.lang == null ? SITE_LANG : String(fm.lang).trim();
+  if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang)) throw new Error(`${folder}: invalid "lang: ${lang}" in frontmatter (use a language code like it or en)`);
 
-  return { dir, folder, slug, date, title: String(fm.title), tag, draft: !!fm.draft, description: fm.description || '', abstract: fm.abstract ? String(fm.abstract).trim() : '', tree, figures };
+  return { dir, folder, slug, date, title: String(fm.title), tag, lang, draft: !!fm.draft, description: fm.description || '', abstract: fm.abstract ? String(fm.abstract).trim() : '', tree, figures };
 }
 
 async function renderArticleBody(article, slugSet){
@@ -524,7 +541,7 @@ async function renderArticleBody(article, slugSet){
         }
         const segs = renderInlineNodes(node.children, ctx);
         if (!firstParagraphText){
-          firstParagraphText = segs.filter(s => s.text).map(s => s.s).join(' ').replace(/\s+/g, ' ').trim();
+          firstParagraphText = plainText(node.children).replace(/\s+/g, ' ').trim();
         }
         parts.push(`<p>${wrapSentences(segs)}</p>`);
         emitSidenotes();
@@ -783,6 +800,7 @@ const analyticsHtml = (() => {
 function commonVars(){
   return {
     SITE_NAME: esc(SITE.name),
+    LANG: esc(SITE_LANG),
     ROLE: roleHtml(),
     ABOUT: aboutHtml,
     EMAIL_LINK: emailHtml,
@@ -809,6 +827,7 @@ function buildArticleJsonLd(a, desc, ogImage){
     '@type': 'Article',
     headline: a.title,
     datePublished: a.date.toISOString().slice(0, 10),
+    inLanguage: a.lang,
     description: desc
   };
   if (SITE_URL) ld.url = abs(`/a/${a.slug}/`);
@@ -868,6 +887,7 @@ for (let i = 0; i < articles.length; i++){
   fs.writeFileSync(path.join(outDir, 'index.html'), fill(tplArticle, {
     ...commonVars(),
     PAGE_TITLE: `${esc(a.title)} — ${esc(SITE.name)}`,
+    LANG: esc(a.lang),
     TAG_ATTR: a.tag ? ` data-tag="${esc(a.tag)}"` : '',
     ROLE: roleHtml(a.tag),
     DESCRIPTION: esc(desc),

@@ -504,7 +504,20 @@
     else document.addEventListener('DOMContentLoaded', fn);
   }
 
+  /* ---------- contact address ----------
+     the build ships it base64-encoded and reversed in data-email, with a
+     readable "[at]/[dot]" fallback as text; rebuild the real mailto: link */
+  function initEmail(a){
+    try {
+      const email = [...atob(a.dataset.email)].reverse().join('');
+      a.href = 'mailto:' + email;
+      a.textContent = email;
+      a.removeAttribute('data-email');
+    } catch (_) { /* leave the readable fallback in place */ }
+  }
+
   ready(() => {
+    document.querySelectorAll('a.email[data-email]').forEach(initEmail);
     // re-apply tweaks now that body exists (sets data-hover etc)
     applyTweaks(state);
     document.querySelectorAll('[data-mark]').forEach(initMark);

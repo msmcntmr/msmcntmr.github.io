@@ -757,12 +757,36 @@ const roleHtml = (current = '') => Object.entries(TAG_WORDS).reduce((html, [tag,
   html.replace(esc(word), `<span class="role-word${tag === current ? ' on' : ''}" data-tag="${tag}">${esc(word)}</span>`), esc(SITE.role || ''));
 const sfDefaults = JSON.stringify(SITE.tweaks);
 
+// The contact address never appears verbatim in the HTML, to keep it away from
+// scrapers that don't run JS. The link ships with a human-readable fallback
+// ("name [at] host [dot] tld") and no href; shared.js decodes data-email
+// (base64 of the reversed address) and turns it into a real mailto: link.
+const emailHtml = (() => {
+  const email = String(SITE.email || '').trim();
+  if (!email) return '';
+  const encoded = Buffer.from([...email].reverse().join(''), 'utf8').toString('base64');
+  const readable = email.replace('@', ' [at] ').replace(/\./g, ' [dot] ');
+  // data-goatcounter-click: counted as an "email-click" event when analytics is on
+  const track = SITE.goatcounter ? ' data-goatcounter-click="email-click" data-goatcounter-title="Email link"' : '';
+  return `<a class="email" data-email="${encoded}"${track}>${esc(readable)}</a>`;
+})();
+
+// GoatCounter (cookie-free, no consent banner needed). Enabled by setting
+// `goatcounter: <code>` in site.yml; count.js itself skips localhost.
+const analyticsHtml = (() => {
+  const code = String(SITE.goatcounter || '').trim();
+  if (!code) return '';
+  if (!/^[a-z0-9-]+$/i.test(code)) throw new Error(`site.yml: invalid goatcounter code "${code}"`);
+  return `<script data-goatcounter="https://${code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`;
+})();
+
 function commonVars(){
   return {
     SITE_NAME: esc(SITE.name),
     ROLE: roleHtml(),
     ABOUT: aboutHtml,
-    EMAIL: esc(SITE.email),
+    EMAIL_LINK: emailHtml,
+    ANALYTICS: analyticsHtml,
     SF_DEFAULTS: sfDefaults
   };
 }
@@ -958,6 +982,7 @@ if (SITE_URL){
 // minimal 404 that keeps the design language
 fs.writeFileSync(path.join(OUT, '404.html'), fill(tplArticle, {
   ...commonVars(),
+  ANALYTICS: '',   // 404s would be logged under the missing path and skew page stats
   PAGE_TITLE: `Not found — ${esc(SITE.name)}`,
   DESCRIPTION: '',
   DATE: '—',

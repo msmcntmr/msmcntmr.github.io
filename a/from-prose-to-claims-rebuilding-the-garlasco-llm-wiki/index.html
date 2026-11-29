@@ -5,19 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>From Prose to Claims: Rebuilding the Garlasco LLM Wiki — vuotogeometrico</title>
 <meta name="description" content="Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping" />
-<link rel="canonical" href="https://msmcntmr.github.io/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/" />
+<link rel="canonical" href="https://centemeri.com/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/" />
 <meta property="og:type" content="article" />
 <meta property="og:site_name" content="vuotogeometrico" />
 <meta property="og:title" content="From Prose to Claims: Rebuilding the Garlasco LLM Wiki" />
 <meta property="og:description" content="Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping" />
-<meta property="og:url" content="https://msmcntmr.github.io/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/" />
-<meta property="og:image" content="https://msmcntmr.github.io/assets/og-default.png" />
+<meta property="og:url" content="https://centemeri.com/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/" />
+<meta property="og:image" content="https://centemeri.com/assets/og-default.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="From Prose to Claims: Rebuilding the Garlasco LLM Wiki" />
 <meta name="twitter:description" content="Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping" />
-<meta name="twitter:image" content="https://msmcntmr.github.io/assets/og-default.png" />
+<meta name="twitter:image" content="https://centemeri.com/assets/og-default.png" />
 <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
-<link rel="alternate" type="application/atom+xml" title="vuotogeometrico" href="https://msmcntmr.github.io/feed.xml" />
+<link rel="alternate" type="application/atom+xml" title="vuotogeometrico" href="https://centemeri.com/feed.xml" />
 <link rel="stylesheet" href="/assets/shared.css" />
 <script>
   window.__SF_DEFAULTS = {"typeface":"geist","titleface":"ebgaramond","textSize":18,"leading":1.55,"columnRatio":57,"bodyWidth":72,"palette":"warm-cream","scrim":"light","hover":"underline","panels":"swapped"};
@@ -935,7 +935,7 @@
     .fade > *{ opacity:1; transform:none; }
   }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"From Prose to Claims: Rebuilding the Garlasco LLM Wiki","datePublished":"2026-11-26","description":"Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping","url":"https://msmcntmr.github.io/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/","author":{"@type":"Person","name":"vuotogeometrico"},"image":"https://msmcntmr.github.io/assets/og-default.png"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"From Prose to Claims: Rebuilding the Garlasco LLM Wiki","datePublished":"2026-11-26","description":"Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping","url":"https://centemeri.com/a/from-prose-to-claims-rebuilding-the-garlasco-llm-wiki/","author":{"@type":"Person","name":"vuotogeometrico"},"image":"https://centemeri.com/assets/og-default.png"}</script>
 </head>
 <body>
 
@@ -957,8 +957,8 @@
 <p class="abstract">Part 2 — Why the wiki was rebuilt around quote-anchored claims, and how deterministic scripts took over the bookkeeping</p>
       <article class="body" id="body">
 <p><span class="sent">In <a href="/a/the-garlasco-case-and-the-building-of-an-llm-investigation-wiki/">the first part</a> I described how an investigation wiki on the murder of Chiara Poggi came to life, starting from an idea file by Andrej Karpathy and growing, one ingest at a time, into a vault of a few hundred source pages, people, pieces of evidence and contradictions, all of it written and maintained by a language model.</span><span class="sent"> It ended at the point where that first design began to break, not because the model wrote badly, but because everything that had to stay consistent across the whole corpus (indexes, chronologies, the timeline, even the check that the work had been done) lived in prose, and prose kept by hand does not scale, even when the hand belongs to a machine that never gets bored.</span></p>
-<p><span class="sent">This second part is about what came next: the rework that turned the wiki into something closer to a database, the small idea it rests on, the scripts that now do the bookkeeping, and the long and rather tedious work of carrying several months of old prose over to the new structure.</span><span class="sent" data-fns="1"> As before, you can browse <a href="https://msmcntmr.github.io/garlasco-llm-wiki/">the public wiki</a> while you read, and everything I quote comes from the repository<sup class="fn-ref"><a href="#fn-1" data-fn="1">1</a></sup>.</span></p>
-<aside class="sidenote" id="fn-1" data-fn="1"><span class="num">1</span>The vault&#39;s git history is the source for every count, size and excerpt in this article. The vault itself lives in a repository of its own, and a companion repository builds the <a href="https://msmcntmr.github.io/garlasco-llm-wiki/">published site</a> from it.</aside>
+<p><span class="sent">This second part is about what came next: the rework that turned the wiki into something closer to a database, the small idea it rests on, the scripts that now do the bookkeeping, and the long and rather tedious work of carrying several months of old prose over to the new structure.</span><span class="sent" data-fns="1"> As before, you can browse <a href="https://msmcntmr.github.io/garlasco-llm-wiki/" target="_blank" rel="noopener noreferrer">the public wiki</a> while you read, and everything I quote comes from the repository<sup class="fn-ref"><a href="#fn-1" data-fn="1">1</a></sup>.</span></p>
+<aside class="sidenote" id="fn-1" data-fn="1"><span class="num">1</span>The vault&#39;s git history is the source for every count, size and excerpt in this article. The vault itself lives in a repository of its own, and a companion repository builds the <a href="https://msmcntmr.github.io/garlasco-llm-wiki/" target="_blank" rel="noopener noreferrer">published site</a> from it.</aside>
 <h2>1. Patching the old design first</h2>
 <p><span class="sent">I did not start with a rewrite.</span><span class="sent"> When the problems described at the end of Part 1 became evident, my first reaction was the one most of us have with a codebase that has started to creak, which is to fix the worst symptoms one by one and see whether that is enough.</span></p>
 <p><span class="sent">The checklist was the first thing to go.</span><span class="sent"> Instead of asking the model to review its own work, I wrote a script, <code>verify-ingest.py</code>, that looked at what was staged in git and checked it deterministically: a log entry had to be present, the relationship arrays could not be empty when the body linked out, tags could not be bare integers, the frontmatter had to match the template, and the category files had to be updated together with the pages they indexed.</span><span class="sent"> A pre-commit hook ran it, so an ingest that did not pass simply could not be committed.</span><span class="sent"> The duplicate check went next, since &quot;read the last twenty log entries&quot; was useless against a backlog of seven hundred articles ingested out of order, and it became the most boring question possible, that is, whether the source page already existed on disk.</span><span class="sent"> The log, which had become a second copy of the wiki, was closed as a historical archive and replaced by one file per year in a terse format that only records bookkeeping.</span><span class="sent"> And the timeline, which every ingest had to read in full just to find where a new date belonged, was split into one file per event year with a thin hub listing them.</span></p>

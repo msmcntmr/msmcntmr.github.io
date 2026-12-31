@@ -100,6 +100,9 @@ const escCode = s => String(s).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 function fmtLong(d){ return `${MONTHS[d.getUTCMonth()]} ${String(d.getUTCDate()).padStart(2, '0')}, ${d.getUTCFullYear()}`; }
 function fmtShort(d){ return `${MONTHS[d.getUTCMonth()].slice(0, 3)} ${String(d.getUTCDate()).padStart(2, '0')}`; }
+function fmtClock(s){ s = Math.max(0, Math.round(Number(s) || 0)); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+function isoDuration(s){ s = Math.max(0, Math.round(Number(s) || 0)); const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), sec = s % 60;
+  return 'PT' + (h ? `${h}H` : '') + (m ? `${m}M` : '') + (sec || (!h && !m) ? `${sec}S` : ''); }
 
 /* ====================================================================
    code tokenizer — ported verbatim from the design renderer
@@ -314,29 +317,36 @@ function slugFromFolder(name){
    ==================================================================== */
 const parser = unified().use(remarkParse).use(remarkFrontmatter, ['yaml']).use(remarkGfm);
 
-function extractImageBlocks(raw){
-  // pull  :::image … :::  blocks out before markdown parsing;
-  // their content is YAML, not markdown.
+function extractBlocks(raw){
+  // pull  :::image … :::  and  :::audio … :::  blocks out before markdown
+  // parsing; their content is YAML, not markdown.
   const figures = [];
+  const audios = [];
   const lines = raw.split('\n');
   const out = [];
   for (let i = 0; i < lines.length; i++){
-    if (/^:::image\s*$/.test(lines[i])){
+    const kind = /^:::image\s*$/.test(lines[i]) ? 'image' : /^:::audio\s*$/.test(lines[i]) ? 'audio' : null;
+    if (kind){
       const buf = [];
       let j = i + 1;
       for (; j < lines.length && !/^:::\s*$/.test(lines[j]); j++) buf.push(lines[j]);
       if (j >= lines.length){ out.push(lines[i]); continue; } // unclosed — leave as text
       let meta;
       try { meta = YAML.parse(buf.join('\n')) || {}; }
-      catch (e) { throw new Error(`bad YAML in :::image block (line ${i + 1}): ${e.message}`); }
-      out.push('', `%%FIG${figures.length}%%`, '');
-      figures.push(meta);
+      catch (e) { throw new Error(`bad YAML in :::${kind} block (line ${i + 1}): ${e.message}`); }
+      if (kind === 'image'){
+        out.push('', `%%FIG${figures.length}%%`, '');
+        figures.push(meta);
+      } else {
+        out.push('', `%%AUD${audios.length}%%`, '');
+        audios.push(meta);
+      }
       i = j;
     } else {
       out.push(lines[i]);
     }
   }
-  return { md: out.join('\n'), figures };
+  return { md: out.join('\n'), figures, audios };
 }
 
 // the one tag an article may carry ("tag:" in frontmatter, optional); not
@@ -359,7 +369,7 @@ const homeBackdropScripts = () => [...new Set(Object.values(BACKDROPS))]
 function parseArticle(dir, slugSet){
   const mdPath = path.join(dir, 'index.md');
   const raw = fs.readFileSync(mdPath, 'utf8');
-  const { md, figures } = extractImageBlocks(raw);
+  const { md, figures, audios } = extractBlocks(raw);
   const tree = parser.parse(md);
 
   // frontmatter
@@ -379,7 +389,7 @@ function parseArticle(dir, slugSet){
   const lang = fm.lang == null ? SITE_LANG : String(fm.lang).trim();
   if (!/^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$/.test(lang)) throw new Error(`${folder}: invalid "lang: ${lang}" in frontmatter (use a language code like it or en)`);
 
-  return { dir, folder, slug, date, title: String(fm.title), tag, lang, draft: !!fm.draft, description: fm.description || '', abstract: fm.abstract ? String(fm.abstract).trim() : '', tree, figures };
+  return { dir, folder, slug, date, title: String(fm.title), tag, lang, draft: !!fm.draft, description: fm.description || '', abstract: fm.abstract ? String(fm.abstract).trim() : '', tree, figures, audios };
 }
 
 async function renderArticleBody(article, slugSet){
@@ -406,9 +416,11 @@ async function renderArticleBody(article, slugSet){
 
   const parts = [];
   const figdata = [];
+  const audiodata = [];
   const emittedNotes = new Set();
   let firstParagraphText = '';
   let hasMermaid = false;
+  let hasAudio = false;
 
   const emitSidenotes = () => {
     for (const id of ctx.fnOrder){
@@ -499,6 +511,71 @@ async function renderArticleBody(article, slugSet){
     }
   };
 
+  // :::audio — one figure per block: header (kicker/meta/title), custom
+  // transport (waveform + play/time, drawn by /assets/audio.js), a native
+  // <audio controls> fallback for no-JS, a spec sheet that doubles as the
+  // download list, and an optional caption. Peaks JSON is inlined.
+  const emitAudio = (meta) => {
+    const it = { ...meta };
+    const local = (p) => {
+      if (!p) return '';
+      return /^https?:/.test(p) ? String(p) : `/a/${article.slug}/${String(p).replace(/^\.\//, '')}`;
+    };
+    const src = local(it.src);
+    if (!src){ console.warn(`${article.folder}: :::audio block without src — skipped`); return; }
+    hasAudio = true;
+    let peaks = null;
+    if (it.peaks && !/^https?:/.test(it.peaks)){
+      const pf = path.join(article.dir, String(it.peaks).replace(/^\.\//, ''));
+      try { peaks = JSON.parse(fs.readFileSync(pf, 'utf8')); }
+      catch (e) { console.warn(`${article.folder}: cannot read peaks file ${it.peaks}: ${e.message}`); }
+    }
+    const duration = Number(it.duration) || Number(peaks && peaks.duration) || 0;
+    const kicker = it.kicker ? String(it.kicker) : '';
+    const metaLine = it.meta ? String(it.meta) : '';
+    const title = String(it.title || article.title);
+    const captions = Array.isArray(it.caption) ? it.caption.map(String) : (it.caption ? [String(it.caption)] : []);
+    const dlName = it.download ? String(it.download) : 'Scarica';
+    const specs = (Array.isArray(it.specs) ? it.specs : []).map(s => {
+      if (!s || typeof s !== 'object') return null;
+      return { label: String(s.label || ''), value: String(s.value || ''), file: s.file ? local(s.file) : '' };
+    }).filter(s => s && (s.label || s.value));
+    const specRows = specs.map(s => {
+      const dl = s.file
+        ? `<a class="au-dl" href="${esc(s.file)}" download aria-label="${esc(`${dlName} — ${s.label}: ${s.value}`)}"><span>${esc(dlName)}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7.2M2.9 5.4 6 8.5l3.1-3.1M1.5 10.8h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a>`
+        : '';
+      return `<div class="au-spec"><dt>${esc(s.label)}</dt><dd><span class="au-val">${esc(s.value)}</span>${dl}</dd></div>`;
+    }).join('\n');
+    const caption = captions.length
+      ? `<figcaption><span class="cap-caption">${esc(captions.join(' '))}</span></figcaption>` : '';
+    const peaksJson = peaks && Array.isArray(peaks.peaks)
+      ? `<script class="au-peaks" type="application/json">${JSON.stringify(peaks).replace(/</g, '\\u003c')}</script>` : '';
+    const total = duration ? `<span data-dur>${fmtClock(duration)}</span>` : '<span data-dur>--:--</span>';
+    parts.push(`<figure class="audio" data-audio data-src="${esc(src)}" data-duration="${duration || ''}" data-title="${esc(title)}" data-artist="${esc(SITE.name)}">
+<div class="au-card">
+<header class="au-head">
+<div class="au-kicker"><span>${esc(kicker)}</span><span>${esc(metaLine)}</span></div>
+<div class="au-title">${esc(title)}</div>
+</header>
+<div class="au-transport">
+<div class="au-wave" role="slider" tabindex="0" aria-label="Posizione della riproduzione" aria-valuemin="0" aria-valuemax="${Math.round(duration || 0)}" aria-valuenow="0" aria-valuetext="0:00"><canvas aria-hidden="true"></canvas><span class="au-cursor" hidden></span><span class="au-bubble" hidden></span></div>
+<div class="au-bar">
+<button class="au-play" type="button" aria-label="Riproduci"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.2h3.1v11.6H3.5zM9.4 2.2h3.1v11.6H9.4z"/></svg></button>
+<div class="au-time"><span data-cur>0:00</span><span class="au-sep">/</span>${total}</div>
+<span class="au-status" role="status" aria-live="polite"></span>
+</div>
+</div>
+<audio class="au-native" controls preload="none" src="${esc(src)}"></audio>
+<dl class="au-specs">
+${specRows}
+</dl>
+${peaksJson}
+</div>
+${caption}
+</figure>`);
+    if (duration) audiodata.push({ src, duration, title });
+  };
+
   // a final `---` followed by a heading opens an endnotes section
   // (sources, notes); its contents render smaller — see .endnotes-rule
   const lastHr = flow.findLastIndex(n => n.type === 'thematicBreak');
@@ -531,6 +608,8 @@ async function renderArticleBody(article, slugSet){
           ? node.children[0].value.trim() : null;
         const figMatch = soleText && soleText.match(/^%%FIG(\d+)%%$/);
         if (figMatch){ await emitFigure(article.figures[+figMatch[1]] || {}); break; }
+        const audMatch = soleText && soleText.match(/^%%AUD(\d+)%%$/);
+        if (audMatch){ emitAudio(article.audios[+audMatch[1]] || {}); break; }
         // a paragraph that is only image(s) → static figure(s), no modal
         const nonWs = node.children.filter(c => !(c.type === 'text' && !c.value.trim()));
         if (nonWs.length && nonWs.every(c => c.type === 'image')){
@@ -597,7 +676,7 @@ ${rows.map(r => `<tr>${r.children.map((c, i) => cell('td', c, i)).join('')}</tr>
   }
   emitSidenotes();
 
-  return { html: parts.join('\n'), figdata, firstParagraphText, hasMermaid };
+  return { html: parts.join('\n'), figdata, audiodata, firstParagraphText, hasMermaid, hasAudio };
 }
 
 function toneColorCss(tone){
@@ -821,7 +900,7 @@ function pictureMarkup(img, alt, sizes, fallbackSrc){
     `</picture>`;
 }
 
-function buildArticleJsonLd(a, desc, ogImage){
+function buildArticleJsonLd(a, desc, ogImage, audios){
   const ld = {
     '@context': 'https://schema.org',
     '@type': 'Article',
@@ -833,6 +912,21 @@ function buildArticleJsonLd(a, desc, ogImage){
   if (SITE_URL) ld.url = abs(`/a/${a.slug}/`);
   if (SITE.name) ld.author = { '@type': 'Person', name: SITE.name };
   if (ogImage) ld.image = ogImage;
+  if (audios && audios.length){
+    ld.audio = audios.map(it => {
+      const ext = (String(it.src).split('?')[0].match(/\.([a-z0-9]+)$/i) || [])[1]?.toLowerCase();
+      const fmt = { m4a: 'audio/mp4', mp3: 'audio/mpeg', flac: 'audio/flac', wav: 'audio/wav', ogg: 'audio/ogg', opus: 'audio/ogg' }[ext];
+      return {
+        '@type': 'AudioObject',
+        name: it.title,
+        description: desc,
+        contentUrl: abs(it.src),
+        uploadDate: a.date.toISOString().slice(0, 10),
+        ...(fmt ? { encodingFormat: fmt } : {}),
+        ...(it.duration ? { duration: isoDuration(it.duration) } : {})
+      };
+    });
+  }
   return ld;
 }
 
@@ -865,7 +959,7 @@ if (dupes.length) throw new Error('duplicate slugs: ' + dupes.join(', '));
 
 for (let i = 0; i < articles.length; i++){
   const a = articles[i];
-  const { html, figdata, firstParagraphText, hasMermaid } = await renderArticleBody(a, slugSet);
+  const { html, figdata, firstParagraphText, hasMermaid, hasAudio, audiodata } = await renderArticleBody(a, slugSet);
   // the article's photographs, smallest rendition, for the home backdrop
   a.photos = figdata.filter(f => f.src).map(f => f.img ? f.img.fallback.replace('{w}', f.img.widths[0]) : f.src);
 
@@ -896,6 +990,7 @@ for (let i = 0; i < articles.length; i++){
     ABSTRACT: a.abstract ? `<p class="abstract">${esc(a.abstract)}</p>` : '',
     BODY: html,
     DIAGRAM_SCRIPT: hasMermaid ? '<script type="module" src="/assets/diagrams.js"></script>' : '',
+    AUDIO_SCRIPT: hasAudio ? '<script src="/assets/audio.js"></script>' : '',
     BACKDROP: BACKDROPS[a.tag] ? `    <canvas class="backdrop ${BACKDROPS[a.tag]}" aria-hidden="true"></canvas>` : '',
     BACKDROP_SCRIPT: BACKDROPS[a.tag] ? `<script src="/assets/${BACKDROPS[a.tag]}.js"></script>` : '',
     PAGER: pager,
@@ -907,7 +1002,7 @@ for (let i = 0; i < articles.length; i++){
     OG_IMAGE: esc(ogImage),
     TWITTER_CARD: 'summary_large_image',
     FEED_URL: abs('/feed.xml'),
-    JSONLD: jsonLdScript(buildArticleJsonLd(a, desc, ogImage))
+    JSONLD: jsonLdScript(buildArticleJsonLd(a, desc, ogImage, audiodata))
   }));
   await copyArticleAssets(a, outDir);
   console.log(`  /a/${a.slug}/  (${figdata.length} figure${figdata.length === 1 ? '' : 's'})`);

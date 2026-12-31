@@ -1,0 +1,1294 @@
+<!doctype html>
+<html lang="it" data-tag="random">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mare, 18 e 19 ottobre — vuotogeometrico</title>
+<meta name="description" content="Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure." />
+<link rel="canonical" href="https://centemeri.com/a/mare-18-19-ottobre/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="vuotogeometrico" />
+<meta property="og:title" content="Mare, 18 e 19 ottobre" />
+<meta property="og:description" content="Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure." />
+<meta property="og:url" content="https://centemeri.com/a/mare-18-19-ottobre/" />
+<meta property="og:image" content="https://centemeri.com/assets/og-default.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="Mare, 18 e 19 ottobre" />
+<meta name="twitter:description" content="Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure." />
+<meta name="twitter:image" content="https://centemeri.com/assets/og-default.png" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="alternate" type="application/atom+xml" title="vuotogeometrico" href="https://centemeri.com/feed.xml" />
+<link rel="stylesheet" href="/assets/shared.css" />
+<script>
+  window.__SF_DEFAULTS = {"typeface":"geist","titleface":"ebgaramond","textSize":18,"leading":1.55,"columnRatio":57,"bodyWidth":72,"palette":"warm-cream","scrim":"light","hover":"underline","panels":"swapped"};
+</script>
+<script src="/assets/shared.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--fs, 14px);
+    line-height: var(--lh, 1.55);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    letter-spacing: -0.005em;
+  }
+  ::selection{ background: var(--ink); color: var(--panel); }
+  a{ color: inherit; text-decoration: none; }
+
+  /* ---------- layout ---------- */
+  .stage{
+    display: grid;
+    grid-template-columns: minmax(0, var(--col-l, 58fr)) minmax(340px, var(--col-r, 42fr));
+    min-height: 100vh;
+    transition: grid-template-columns .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .pane{ padding: 88px clamp(40px, 6vw, 96px) 120px; }
+  .left{ background: var(--pane-left-bg, var(--bg)); transition: background-color .5s ease; }
+  .right{
+    background: var(--pane-right-bg, var(--panel));
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 88px;
+    transition: background-color .5s ease;
+  }
+  /* a faint animated backdrop in the top half of the pane, fading out towards
+     the middle: falling code on software-engineering articles
+     (assets/rain.js), a photographic one on photography articles
+     (assets/photo.js), a wandering pen trace on random articles
+     (assets/walk.js) */
+  .right > .backdrop{
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 50%;
+    pointer-events: none; z-index: -1;     /* above the pane colour, under its content */
+    color: var(--ink);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+  }
+  .right:has(> .backdrop){ isolation: isolate; }
+  @media (max-width: 1024px){ .right > .backdrop{ display: none; } }
+
+  /* ---------- reading rail: progress line in the article's right margin ----
+     A barely-there hairline, fixed to the viewport, sits past the sidenotes;
+     the part of the article on screen is drawn in ink over it. Short ticks mark the
+     chapters and darken once passed; the current chapter's title shows beside
+     its tick, and pointing near the rail lists every chapter.
+     article.js sets --seam-x from the article's right edge. Two-column
+     layout only. */
+  .seam{
+    --a: 0; --b: 0;                  /* 0..1 window on the rail, set by article.js */
+    --seam-pad: 32px;
+    --run: calc(100vh - 2 * var(--seam-pad));
+    position: fixed; left: var(--seam-x, -100px); top: 0;
+    width: 0; height: 100vh;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity .8s ease .2s;
+  }
+  .seam.on{ opacity: 1; }
+  /* open list: one backing for the whole rail, solid at the line and fading
+     to nothing towards the article, so the titles read over sidenotes without
+     each sitting on its own hard-edged box */
+  .seam::before{
+    content: ''; position: absolute; top: 0; height: 100vh;
+    right: -24px; width: 272px;
+    background: linear-gradient(to right,
+      transparent,
+      color-mix(in oklab, var(--pane-left-bg, var(--bg)) 85%, transparent) 40px,
+      var(--pane-left-bg, var(--bg)) 80px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .seam.open::before{ opacity: 1; }
+  /* the rail is ink at low strength, so it reads the same on white and
+     warm-cream (and if the reader swaps the two panes) */
+  /* track and segment share a mask that cuts a short gap at every chapter
+     tick, so the rail reads as one stretch per chapter (set by article.js) */
+  .seam-line{
+    position: absolute; left: -2px; top: 0;
+    width: 4px; height: 100vh;
+    -webkit-mask-image: var(--gaps, none);
+            mask-image: var(--gaps, none);
+  }
+  .seam-track, .seam-fill{
+    position: absolute; left: 1.5px; top: var(--seam-pad);
+    width: 1px;
+  }
+  .seam-track{ height: var(--run); background: color-mix(in oklab, var(--ink) 9%, transparent); }
+  /* the stretch of the article currently on screen; article.js moves its
+     two ends on springs, so it stretches while scrolling and settles back */
+  .seam-fill{
+    left: 1px; width: 2px; border-radius: 1px;
+    top: calc(var(--seam-pad) + var(--run) * var(--a));
+    height: calc(var(--run) * (var(--b) - var(--a)));
+    background: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .seam-ticks{ position: absolute; inset: 0; }
+  .seam-tick{
+    position: absolute; left: 0;
+    top: calc(var(--seam-pad) + var(--run) * var(--at));
+    width: 24px; height: 14px;
+    transform: translate(-50%, -50%);
+    padding: 0; border: 0; background: none; cursor: pointer;
+    pointer-events: auto;
+  }
+  .seam-tick::before{
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 9px; height: 1px; transform: translate(-50%, -50%);
+    background: color-mix(in oklab, var(--ink) 22%, transparent);
+    transition: background-color .4s ease, width .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .seam-tick.passed::before{ background: color-mix(in oklab, var(--ink) 55%, transparent); }
+  .seam-tick:hover::before{ width: 15px; background: var(--ink); }
+  /* hover strip: pointing near the rail opens the full chapter list */
+  .seam-zone{
+    position: absolute; left: -26px; width: 52px; top: 0; height: 100vh;
+    pointer-events: auto;
+  }
+  /* chapter titles sit on the article side, right-aligned against the rail.
+     Closed: only the current chapter's title shows, over a soft patch of the
+     pane colour that fades out on every side (no hard-edged box over the
+     sidenotes it may pass). Open: every title, as a contents list. */
+  .seam-tick span{
+    position: absolute; right: 20px; top: 50%; z-index: 0;
+    transform: translate(4px, calc(-50% + var(--dy, 0px)));
+    /* one layout, open or closed: a title keeps to the gap between the text
+       column and the rail (--seam-room, set by article.js), wrapping when it
+       is too long, so nothing reflows as the list opens or closes */
+    width: max-content; max-width: var(--seam-room, 300px); text-align: right;
+    text-wrap: balance;
+    font-family: var(--title-font, inherit); font-weight: 500;
+    font-size: 14px; line-height: 1.3;
+    color: var(--mute);
+    padding: 2px 4px 2px 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1), color .25s ease;
+  }
+  .seam-tick span::before{
+    content: ''; position: absolute; z-index: -1;
+    inset: -14px -16px -14px -36px;
+    background: var(--pane-left-bg, var(--bg));
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 12px), transparent),
+      linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    -webkit-mask-composite: source-in;
+            mask-image:
+      linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 12px), transparent),
+      linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+            mask-composite: intersect;
+  }
+  .seam.open .seam-tick span::before{ display: none; }
+  .seam-tick.passed span{ color: color-mix(in oklab, var(--ink) 70%, var(--mute)); }
+  .seam-tick.current span{ color: var(--ink); }
+  .seam-tick.current span,
+  .seam.open .seam-tick span{ opacity: 1; transform: translate(0, calc(-50% + var(--dy, 0px))); }
+  /* with no usable gap (narrow two-column) the closed title stays hidden,
+     and the list's titles run on one line over the text instead */
+  .seam.cramped .seam-tick span{ white-space: nowrap; max-width: 300px; }
+  .seam.cramped:not(.open) .seam-tick span{ opacity: 0; }
+  .seam.open .seam-tick span{
+    pointer-events: auto; cursor: pointer;
+  }
+  .seam.open .seam-tick span:hover{ color: var(--ink); }
+  /* in the list, the current chapter keeps the tick at full ink */
+  .seam-tick.current::before{ width: 13px; background: var(--ink); }
+  @media (max-width: 1024px){ .seam{ display: none; } }
+
+  /* ---------- mark ---------- */
+  .mark{
+    display: inline-block;
+    width: 32px; height: 32px;
+    color: var(--ink);
+    margin-bottom: 72px;
+    overflow: visible;
+  }
+  .mark svg{ display:block; width:100%; height:100%; overflow: visible; }
+
+  /* ---------- back nav ---------- */
+  .back{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs, 14px);
+    color: var(--mute);
+    margin-bottom: 64px;
+    transition: color .35s ease;
+  }
+  .back .arr{
+    display: inline-block;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .back:hover{ color: var(--ink); }
+  .back:hover .arr{ transform: translateX(-4px); }
+
+  /* ---------- article meta + title ---------- */
+  .meta{
+    color: var(--mute);
+    font-size: var(--fs, 14px);
+    margin-bottom: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ttl{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    font-size: clamp(22px, 1.6vw + 12px, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 56px;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  /* per-face nudges so each option reads at its best */
+  body[data-titleface="instrument"]   .ttl{ font-weight: 400; font-style: italic; letter-spacing: -0.002em; font-size: clamp(28px, 2vw + 14px, 40px); line-height: 1.1; }
+  body[data-titleface="newsreader"]   .ttl{ font-weight: 400; letter-spacing: -0.005em; font-size: clamp(26px, 1.9vw + 13px, 36px); line-height: 1.15; }
+  body[data-titleface="bricolage"]    .ttl{ font-weight: 600; letter-spacing: -0.02em; font-size: clamp(28px, 2vw + 14px, 40px); line-height: 1.05; font-variation-settings: "opsz" 96; }
+  body[data-titleface="ebgaramond"]   .ttl{ font-weight: 500; letter-spacing: 0; font-size: clamp(26px, 1.9vw + 13px, 36px); line-height: 1.18; }
+  body[data-titleface="grotesk"]      .ttl{ font-weight: 500; letter-spacing: -0.015em; }
+  body[data-titleface="syne"]         .ttl{ font-weight: 600; letter-spacing: -0.015em; }
+
+  /* ---------- body (grid: text + sidenotes) ---------- */
+  .body{
+    display: grid;
+    grid-template-columns: minmax(0, var(--body-ch, 48ch)) 160px;
+    column-gap: 48px;
+    align-items: start;
+    font-size: calc(var(--fs, 14px) + 1px);
+    line-height: var(--lh, 1.55);
+  }
+  /* everything flows in the text column; only sidenotes use column 2
+     (lists and rules used to auto-place into the 160px sidenote track) */
+  .body > :not(.sidenote){ grid-column: 1; }
+
+  .body ul, .body ol{
+    margin: 0 0 1.2em;
+    padding-left: 1.3em;
+    line-height: calc(var(--lh, 1.55) * 1.08);
+  }
+  .body li{ margin-bottom: .5em; padding-left: .2em; }
+  .body li::marker{ color: var(--mute); }
+  .body li a[href]{ overflow-wrap: anywhere; }
+  .body hr{
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1.2em 0 2.4em;
+  }
+  .body hr + :is(h2, h3){ margin-top: 0; }
+
+  /* tables: scroll inside their own box on narrow screens */
+  .body .table-wrap{
+    margin: 12px 0 36px;
+    overflow-x: auto;
+  }
+  .body table{
+    width: 100%;
+    min-width: 30em; /* below this, scroll inside .table-wrap instead of crushing columns */
+    border-collapse: collapse;
+    font-size: calc(var(--fs, 14px) * 0.85);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .body th, .body td{
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+  .body thead th{
+    font-weight: 500;
+    color: var(--mute);
+    border-bottom-color: color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+  .body th:last-child, .body td:last-child{ padding-right: 0; }
+  .body td code{ white-space: nowrap; }
+  /* endnotes: everything after a final rule + heading (heading keeps its size) */
+  .body hr.endnotes-rule ~ :is(p, ul, ol, blockquote){
+    font-size: calc(var(--fs, 14px) * 0.85);
+  }
+  .body hr.endnotes-rule ~ :is(ul, ol) li{ margin-bottom: .35em; }
+  .body > .sidenote{ grid-column: 2; }
+  .sidenote a, .sidenote code{ overflow-wrap: anywhere; }
+  /* two-column layout: a note hangs beside its paragraph without making
+     the grid row taller (which opened gaps between sections); article.js
+     nudges a note down only if it would overlap the previous one */
+  @media (min-width: 1101px){
+    .body > .sidenote{
+      height: 0;
+      margin-bottom: 0;
+      overflow: visible;
+      position: relative;
+    }
+  }
+
+  .body p{
+    margin: 0 0 1.2em;
+    text-wrap: pretty;
+    line-height: calc(var(--lh, 1.55) * 1.08);
+  }
+  .body p:last-child{ margin-bottom: 0; }
+
+  .body blockquote{
+    margin: 0 0 1.2em;
+    padding: 2px 0 2px 20px;
+    border-left: 2px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    font-style: italic;
+  }
+  .body blockquote em{ font-style: normal; }
+  .body blockquote > :last-child{ margin-bottom: 0; }
+  .body blockquote li:last-child{ margin-bottom: 0; }
+
+  /* section headings: same face as the article title, quieter than it */
+  .body h2, .body h3{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-wrap: balance;
+    margin: 1.5em 0 0.7em; /* + the preceding paragraph's 1.2em */
+  }
+  .body h2{ font-size: calc(var(--fs, 14px) * 1.4); }
+  .body h3{ font-size: calc(var(--fs, 14px) * 1.15); }
+  body[data-titleface="instrument"] .body :is(h2, h3){ font-weight: 400; font-style: italic; }
+  body[data-titleface="newsreader"] .body :is(h2, h3){ font-weight: 400; }
+  .body em{ font-style: italic; }
+
+  /* ---------- prose links ----------
+     Resting: hairline rule at 30% ink, like the index entries.
+     Hover: an ink line sweeps in from the left over it. Painted with
+     background gradients (not ::after) so it survives line wraps. */
+  .body a[href]{
+    color: inherit;
+    text-decoration: none;
+    padding-bottom: 0.12em;
+    background-image:
+      linear-gradient(currentColor, currentColor),
+      linear-gradient(color-mix(in oklab, currentColor 30%, transparent),
+                      color-mix(in oklab, currentColor 30%, transparent));
+    background-repeat: no-repeat;
+    background-position: 0 100%, 0 100%;
+    background-size: 0% 1px, 100% 1px;
+    transition: background-size .45s cubic-bezier(.2,.7,.2,1);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .body a[href]:hover,
+  .body a[href]:focus-visible{ background-size: 100% 1px, 100% 1px; }
+
+  /* the build marks outbound links target="_blank"; they get the arrow
+     used elsewhere on the site, so "leaves the page" is visible up front */
+  .body a[target="_blank"]::after{
+    content: "\2197";
+    display: inline-block;
+    font-size: .78em;
+    line-height: 1;
+    margin-left: .18em;
+    vertical-align: .15em;
+    color: var(--mute);
+    transform: translate(-1px, 1px);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), color .25s ease;
+  }
+  .body a[target="_blank"]:hover::after{
+    color: var(--ink);
+    transform: translate(0, 0);
+  }
+
+  /* footnote markers keep their own (underline-free) treatment */
+  .body sup.fn-ref a[href]{
+    background-image: none;
+    padding-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .body a[href], .body a[target="_blank"]::after{ transition: none; }
+  }
+
+  /* ---------- footnote markers ---------- */
+  sup.fn-ref{
+    font-size: 0.7em;
+    line-height: 0;
+    vertical-align: super;
+    padding: 0 1px 0 2px;
+  }
+  sup.fn-ref a{
+    color: var(--mute);
+    border-bottom: 1px solid transparent;
+    transition: color .2s ease, border-color .2s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  sup.fn-ref a:hover,
+  sup.fn-ref a.is-hover{
+    color: var(--ink);
+  }
+
+  /* sentence wrappers (for highlight-on-footnote-hover) */
+  .body p .sent{
+    border-radius: 2px;
+    padding: 1px 2px;
+    margin: 0 -2px;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
+    transition: background-color .25s ease, box-shadow .25s ease;
+  }
+  .body p .sent.is-hover-sent{
+    background-color: color-mix(in oklab, var(--ink) 9%, transparent);
+  }
+
+  /* ---------- sidenotes ---------- */
+  .sidenote{
+    font-size: calc(var(--fs, 14px) / 2 + 5px); /* 16→13, 18→14, 20→15 */
+    line-height: 1.5;
+    color: var(--mute);
+    margin: 0 0 24px;
+    font-variant-numeric: tabular-nums;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    transition: color .25s ease, border-color .25s ease;
+  }
+  .sidenote .num{
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sidenote.is-hover{ color: var(--ink); border-top-color: var(--ink); }
+
+  /* ---------- figures (images) ---------- */
+  figure.photo{
+    margin: 28px 0 36px;
+    padding: 0;
+    cursor: zoom-in;
+    display: block;
+  }
+  figure.photo .ph{
+    width: 100%;
+    aspect-ratio: var(--ratio, 4/3);
+    overflow: hidden;
+    position: relative;
+    background: var(--panel);
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  figure.photo:hover .ph{ transform: translateY(-2px); }
+  figure.photo .ph picture{ display: contents; }
+  figure.photo .ph img{
+    display: block; width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  figure.photo .ph.placeholder{
+    background:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ink) 6%, transparent) 0 1px,
+        transparent 1px 12px
+      ),
+      var(--tone, color-mix(in oklab, var(--panel) 80%, var(--ink) 4%));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  figure.photo .ph.placeholder .ph-label{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: var(--panel);
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+  }
+  figure.photo figcaption{
+    margin-top: 14px;
+    /* scales with --fs but at HALF rate: 16→13, 18→14, 20→15 */
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.55;
+    color: var(--mute);
+    display: grid;
+    gap: 6px;
+    max-width: 60ch;
+  }
+  figure.photo figcaption .cap-title{
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 6px);
+  }
+  figure.photo figcaption .cap-caption{
+    font-style: italic;
+    text-wrap: pretty;
+  }
+  figure.photo figcaption .cap-zoom{
+    justify-self: start;
+    margin-top: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: .55;
+    transition: opacity .25s ease, color .25s ease;
+  }
+  figure.photo:hover figcaption .cap-zoom{ opacity: 1; color: var(--ink); }
+
+  /* ---------- abstract (frontmatter "abstract:") ---------- */
+  .ttl:has(+ .abstract){ margin-bottom: 20px; }
+  .abstract{
+    margin: 0 0 56px;
+    max-width: min(var(--body-ch, 48ch), 100%);
+    color: color-mix(in oklab, var(--ink) 78%, var(--bg));
+    font-size: calc(var(--fs, 14px) * 1.2);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  /* ---------- mermaid diagrams ---------- */
+  figure.diagram{
+    margin: 12px 0 36px;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    overflow-x: auto;
+  }
+  figure.diagram pre.mermaid{
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--mute);
+    white-space: pre;
+  }
+  figure.diagram pre.mermaid[data-rendered]{
+    display: flex;
+    justify-content: safe center; /* plain center clips the left edge of an overflowing diagram */
+    white-space: normal;
+  }
+  figure.diagram svg{ width: 100%; height: auto; background: transparent !important; }
+
+  /* ---------- code blocks (IDE-style) ---------- */
+  figure.ide{
+    margin: 12px 0 36px; /* + the preceding paragraph's 1.2em ≈ 36px above */
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--panel);
+    color: var(--ink);
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: calc(var(--fs, 14px) / 2 + 5px); /* 16→13, 18→14, 20→15 */
+    line-height: 1.7;
+  }
+  figure.ide .ide-head{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg) 55%, var(--ink) 5%);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--mute);
+  }
+  figure.ide .ide-head .file{ color: var(--ink); }
+  figure.ide .ide-head .dot{
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--mute); opacity: .55;
+  }
+  figure.ide .ide-head .lang{
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 9.5px;
+  }
+  figure.ide .ide-body{
+    overflow-x: auto;
+    padding: 12px 0;
+    /* one shared column as wide as the longest line (never narrower than the
+       box), so every row's stripe reaches the end when scrolled */
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+  figure.ide .ln{
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    --row-bg: transparent;
+    background: var(--row-bg);
+    min-width: max-content;
+  }
+  figure.ide .ln:nth-child(even){ --row-bg: color-mix(in oklab, var(--panel) 98%, var(--ink) 2%); }
+  figure.ide .ln:hover{ --row-bg: color-mix(in oklab, var(--ink) 5%, transparent); }
+  figure.ide .num{
+    position: sticky;
+    left: 0;
+    /* opaque: it is sticky, so scrolled code passes underneath it */
+    background: linear-gradient(var(--row-bg), var(--row-bg)), var(--panel);
+    text-align: right;
+    padding: 0 14px 0 8px;
+    color: color-mix(in oklab, var(--mute) 50%, var(--panel));
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+    border-right: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+    z-index: 1;
+  }
+  figure.ide .src{
+    padding: 0 18px 0 16px;
+    white-space: pre;
+  }
+  /* syntax tokens — palette-driven where possible */
+  figure.ide .t-c{ color: color-mix(in oklab, var(--ink) 40%, transparent); font-style: italic; }
+  figure.ide .t-s{ color: oklch(0.50 0.10 145); }       /* string — moss green */
+  figure.ide .t-k{ color: var(--ink); font-weight: 600; }
+  figure.ide .t-n{ color: oklch(0.55 0.10 60); }        /* number — warm brown */
+  figure.ide .t-v{ color: oklch(0.50 0.13 250); }       /* identifier — steel blue */
+  figure.ide .t-t{ color: oklch(0.50 0.10 295); }       /* type — soft violet */
+
+  /* ---------- prev/next ---------- */
+  .pager{
+    margin-top: 96px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .pager a{
+    display: block;
+    color: var(--mute);
+    font-size: var(--fs, 14px);
+    transition: color .35s ease, transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .pager a:hover{ color: var(--ink); }
+  .pager .label{
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: .6;
+  }
+  .pager .next{ text-align: right; }
+  .pager .prev:hover{ transform: translateX(-4px); }
+  .pager .next:hover{ transform: translateX(4px); }
+  .pager .empty{ visibility: hidden; }
+
+  /* ---------- right pane (identity + about) ---------- */
+  .who .name{ font-weight: 500; font-size: var(--fs, 14px); }
+  .who .role{ font-weight: 400; font-size: var(--fs, 14px); color: var(--mute); }
+  /* the word of the role line standing for this article's tag, in full ink */
+  .who .role .role-word.on{ color: var(--ink); }
+
+  .about{
+    max-width: 38ch;
+    font-size: var(--fs, 14px);
+    line-height: var(--lh, 1.55);
+  }
+  .about p{ margin: 0 0 16px; }
+  .about p:last-child{ margin-bottom: 0; }
+  .about .email{ display: inline-block; margin-top: 28px; position: relative; }
+  .about .email::after{
+    content:""; position:absolute; left:0; right:0; bottom:1px;
+    height:1px; background:currentColor; opacity:.35;
+    transition: opacity .35s ease;
+  }
+  .about .email:hover::after{ opacity: 1; }
+
+  /* ---------- entry stagger ---------- */
+  .fade > *{
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .fade > *:nth-child(1){ animation-delay: 20ms }
+  .fade > *:nth-child(2){ animation-delay: 100ms }
+  .fade > *:nth-child(3){ animation-delay: 180ms }
+  .fade > *:nth-child(4){ animation-delay: 260ms }
+  .fade > *:nth-child(5){ animation-delay: 340ms }
+  @keyframes rise{ to{ opacity:1; transform:none } }
+
+  /* ---------- fullscreen modal ---------- */
+  .modal[hidden]{ display:none; }
+  .modal{
+    position: fixed; inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    cursor: zoom-out;
+  }
+  /* explicit positive stacking: without it Chrome drops the backdrop blur
+     once the scrim's fade-in transition ends (blurred, then sharp again) */
+  .modal .scrim{
+    position: absolute; inset: 0;
+    z-index: 1;
+    background: var(--scrim-bg, rgba(0,0,0,0.72));
+    opacity: 0;
+    transition: opacity .35s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .modal.open .scrim{ opacity: 1; }
+  .modal-inner{
+    position: relative;
+    z-index: 2;
+    width: min(1400px, 94vw);
+    height: min(820px, 88vh);
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    background: var(--panel);
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,.4);
+    opacity: 0;
+    transform: translateY(12px) scale(.985);
+    transition: opacity .45s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1);
+    cursor: default;
+  }
+  .modal.open .modal-inner{ opacity: 1; transform: none; }
+
+  .modal-img{
+    background: color-mix(in oklab, var(--bg) 92%, var(--ink) 6%);
+    overflow: hidden;
+    position: relative;
+  }
+  .modal-img .ph:has(img){ cursor: zoom-in; }
+  .modal-img.panning .ph{ cursor: none; }
+  .modal-img .pan-hint{
+    position: absolute;
+    left: 14px; bottom: 14px;
+    z-index: 3;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: color-mix(in oklab, var(--panel) 86%, transparent);
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .modal-img:hover .pan-hint{ opacity: 1; transform: none; }
+  .modal-img.panning .pan-hint{
+    opacity: 1; transform: none;
+    background: var(--ink);
+    color: var(--panel);
+    border-color: var(--ink);
+  }
+  .modal-img .pan-cursor{
+    position: absolute;
+    width: 26px; height: 26px;
+    border: 1px solid var(--panel);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity .2s ease;
+    z-index: 4;
+    mix-blend-mode: difference;
+  }
+  .modal-img.panning .pan-cursor{ opacity: 1; }
+  .modal-img .ph{
+    width: 100%; height: 100%;
+    display: flex; align-items:center; justify-content:center;
+  }
+  .modal-img .ph picture{ display: contents; }
+  .modal-img .ph.placeholder{
+    background:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ink) 5%, transparent) 0 1px,
+        transparent 1px 14px
+      ),
+      var(--tone, color-mix(in oklab, var(--panel) 80%, var(--ink) 4%));
+  }
+  .modal-img .ph.placeholder .ph-label{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: var(--panel);
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+  }
+  .modal-img img{
+    width: 100%; height: 100%; object-fit: contain;
+    object-position: 50% 50%;
+    background: transparent;
+    transition: object-position .12s linear;
+  }
+  .modal-img.panning img{
+    object-fit: cover;
+    transition: none;
+  }
+
+  .modal-meta{
+    padding: 56px 56px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .modal-meta .eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: 24px;
+  }
+  .modal-meta h2{
+    font-weight: 500;
+    font-size: calc(var(--fs, 14px) / 2 + 14px); /* 16→22, 20→24 */
+    line-height: 1.25;
+    margin: 0 0 16px;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .modal-meta .caption{
+    margin: 0 0 24px;
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 7px); /* 16→15, 18→16, 20→17 */
+    line-height: 1.55;
+    font-style: italic;
+  }
+  .modal-meta .desc{
+    margin: 0 0 36px;
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 7px);
+    line-height: 1.65;
+  }
+  .modal-meta .desc p{
+    margin: 0 0 1em;
+    text-wrap: pretty;
+  }
+  .modal-meta .desc p:last-child{ margin-bottom: 0; }
+  .modal-meta dl.tech{
+    margin: auto 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 24px;
+    row-gap: 10px;
+    font-size: 12.5px;
+  }
+  .modal-meta dl.tech dt{
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10.5px;
+    padding-top: 2px;
+  }
+  .modal-meta dl.tech dd{ margin: 0; }
+
+  @media (max-width: 1024px){
+    .modal-inner{
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(180px, 42vh) 1fr;
+      width: 94vw; height: 92vh;
+    }
+    .modal-meta{ padding: 24px; }
+    .modal-meta h2{ font-size: 20px; }
+    .modal-meta dl.tech{ margin-top: 16px; }
+  }
+
+  /* ---------- audio player (:::audio block) ---------- */
+  figure.audio{
+    margin: 30px 0 40px;
+    padding: 0;
+    display: block;
+    color: var(--ink);
+  }
+  figure.audio .au-card{
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--bg) 42%, var(--panel));
+    padding: 20px 22px 12px;
+  }
+  figure.audio .au-head{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  figure.audio .au-kicker{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-kicker span:first-child{ color: color-mix(in oklab, var(--ink) 72%, transparent); }
+  figure.audio .au-title{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    font-size: calc(var(--fs, 14px) * 1.5);
+    line-height: 1.18;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  figure.audio .au-transport{ display: block; }
+  figure.audio .au-wave{
+    position: relative;
+    height: 104px;
+    margin: 0 -4px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-wave canvas{
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  figure.audio .au-wave:focus-visible{
+    outline: 1.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+  figure.audio .au-cursor{
+    position: absolute;
+    top: -2px; bottom: -2px;
+    width: 1px;
+    background: color-mix(in oklab, var(--ink) 42%, transparent);
+    pointer-events: none;
+    transform: translateX(-0.5px);
+  }
+  figure.audio .au-bubble{
+    position: absolute;
+    top: -24px;
+    transform: translateX(-50%);
+    padding: 3px 6px 2px;
+    background: var(--ink);
+    color: var(--panel);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  figure.audio .au-bar{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    min-height: 46px;
+  }
+  figure.audio .au-play{
+    flex: none;
+    width: 46px; height: 46px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-play:hover{ background: var(--ink); color: var(--panel); }
+  figure.audio .au-play:focus-visible{ outline: 2px solid var(--ink); outline-offset: 3px; }
+  figure.audio .au-play svg{ width: 15px; height: 15px; fill: currentColor; display: none; }
+  figure.audio .au-play .i-play{ display: block; margin-left: 2px; }
+  figure.audio.is-playing .au-play .i-play{ display: none; }
+  figure.audio.is-playing .au-play .i-pause{ display: block; }
+  figure.audio.is-loading .au-play{ opacity: .55; cursor: progress; }
+  figure.audio .au-time{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  figure.audio .au-time [data-cur]{ display: inline-block; min-width: 3.1ch; }
+  figure.audio .au-time .au-sep, figure.audio .au-time [data-dur]{ color: var(--mute); }
+  figure.audio .au-time .au-sep{ margin: 0 2px; }
+  figure.audio .au-status{
+    margin-left: auto;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--mute);
+    text-align: right;
+    font-style: italic;
+  }
+  figure.audio.has-error .au-status{ color: var(--ink); }
+  figure.audio .au-native{ width: 100%; display: block; }
+  figure.audio.is-enhanced .au-native{ display: none; }
+  figure.audio:not(.is-enhanced) .au-transport{ display: none; }
+  figure.audio .au-specs{
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  figure.audio .au-spec{
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 9px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  figure.audio .au-spec:last-child{ border-bottom: 0; padding-bottom: 4px; }
+  figure.audio .au-spec dt{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-spec dd{
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    min-width: 0;
+  }
+  figure.audio .au-val{
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--ink) 86%, transparent);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  figure.audio .au-dl{
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-dl svg{ width: 11px; height: 11px; display: block; }
+  figure.audio .au-dl:hover, figure.audio .au-dl:focus-visible{
+    background: var(--ink); color: var(--panel); border-color: var(--ink);
+  }
+  figure.audio .au-dl:focus-visible{ outline: none; }
+  figure.audio figcaption{
+    margin-top: 14px;
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.55;
+    color: var(--mute);
+    max-width: 60ch;
+  }
+  figure.audio figcaption .cap-caption{ font-style: italic; text-wrap: pretty; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px){
+    .body{
+      display: block;
+      max-width: min(var(--body-ch, 56ch), 100%);
+    }
+    .body > .sidenote{
+      display: block;
+      margin: -4px 0 18px;
+      padding: 8px 0 0;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 1024px){
+    .pane{ padding: 40px clamp(20px, 5vw, 44px) 64px; }
+    .back{ margin-bottom: 32px; }
+    .ttl{ margin-bottom: 32px; }
+    .abstract{ margin-bottom: 32px; }
+    .pager{ margin-top: 64px; grid-template-columns: 1fr; gap: 20px; }
+    .pager .next{ text-align: left; }
+    .pager .next:hover{ transform: translateX(-4px); }
+    figure.photo{ margin: 20px 0 28px; }
+  }
+
+  /* phones: keep the title > heading > abstract > body hierarchy when
+     the title itself shrinks to its 26px floor */
+  @media (max-width: 640px){
+    .body h2{ font-size: calc(var(--fs, 14px) * 1.25); }
+    .body h3{ font-size: calc(var(--fs, 14px) * 1.1); }
+    .abstract{ font-size: calc(var(--fs, 14px) * 1.12); }
+    figure.diagram{ padding: 16px 8px; }
+    figure.audio{ margin: 22px 0 30px; }
+    figure.audio .au-card{ padding: 16px 14px 10px; }
+    figure.audio .au-head{ margin-bottom: 14px; }
+    figure.audio .au-title{ font-size: calc(var(--fs, 14px) * 1.32); }
+    figure.audio .au-wave{ height: 72px; margin: 0 -2px; }
+    figure.audio .au-bar{ gap: 12px; }
+    figure.audio .au-play{ width: 44px; height: 44px; }
+    figure.audio .au-status{ font-size: 11px; }
+    figure.audio .au-spec{ grid-template-columns: 1fr; row-gap: 2px; padding: 9px 0 10px; }
+    figure.audio .au-spec dd{ grid-template-columns: 1fr; row-gap: 9px; justify-items: start; }
+    figure.audio .au-dl{ min-height: 44px; padding: 8px 14px; }
+  }
+
+  @media (max-width: 380px){
+    figure.audio .au-card{ padding: 14px 12px 10px; }
+    figure.audio .au-wave{ height: 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .fade > *{ opacity:1; transform:none; }
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Mare, 18 e 19 ottobre","datePublished":"2026-10-18","inLanguage":"it","description":"Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure.","url":"https://centemeri.com/a/mare-18-19-ottobre/","author":{"@type":"Person","name":"vuotogeometrico"},"image":"https://centemeri.com/assets/og-default.png","audio":[{"@type":"AudioObject","name":"Mare Adriatico","description":"Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure.","contentUrl":"https://centemeri.com/a/mare-18-19-ottobre/assets/261018_0044_master_onde_piu_forti.m4a","uploadDate":"2026-10-18","encodingFormat":"audio/mp4","duration":"PT1M49S"},{"@type":"AudioObject","name":"Mare Adriatico, il giorno dopo","description":"Il mare Adriatico registrato il 18 e il 19 ottobre 2026 con un OM System LS-P5 — due brani, i player, i file lossless e le misure.","contentUrl":"https://centemeri.com/a/mare-18-19-ottobre/assets/261019_0045_master_onde_piu_forti.m4a","uploadDate":"2026-10-18","encodingFormat":"audio/mp4","duration":"PT7M1S"}]}</script>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ====================== LEFT — article ====================== -->
+  <section class="pane left">
+    <div class="seam" data-seam>
+      <div class="seam-line">
+        <div class="seam-track"></div>
+        <div class="seam-fill"></div>
+      </div>
+      <div class="seam-ticks"></div>
+    </div>
+    <div class="fade">
+      <a class="back" href="/"><span class="arr">←</span><span>vuotogeometrico</span></a>
+      <div class="meta" id="meta">October 18, 2026</div>
+      <h1 class="ttl" id="ttl">Mare, 18 e 19 ottobre</h1>
+<p class="abstract">Due registrazioni di mare Adriatico, fatte in due giorni consecutivi con un OM System LS-P5 — un minuto e quarantanove secondi, e sette minuti.</p>
+      <article class="body" id="body">
+<p><span class="sent">Il 18 e il 19 ottobre 2026 ho lasciato un registratore portatile, un OM System LS-P5, a raccogliere il mare Adriatico: la prima volta per un paio di minuti, la seconda per sette.</span><span class="sent"> Onde che arrivano, si ritirano e tornano — il fruscio della risacca, lo schiocco delle onde che si rompono e, sotto, quel brusio che non si ferma mai.</span></p>
+<p><span class="sent">Non sono le registrazioni così com&#39;erano.</span><span class="sent"> Nella prima ho tolto i passi sui sassi e una voce di passaggio; in entrambe ho accorciato l&#39;inizio e la fine con due dissolvenze lunghe e alzato solo le onde, lasciando il fondo al suo volume.</span><span class="sent"> Nella seconda, verso il minuto 3:30, si sente qualcuno passare sui sassi: l&#39;ho lasciato dov&#39;era.</span><span class="sent"> Qui sotto ci sono i player e i file da scaricare, con tutte le misure.</span></p>
+<figure class="audio" data-audio data-src="/a/mare-18-19-ottobre/assets/261018_0044_master_onde_piu_forti.m4a" data-duration="109.09" data-title="Mare Adriatico" data-artist="vuotogeometrico">
+<div class="au-card">
+<header class="au-head">
+<div class="au-kicker"><span>Field recording · OM System LS-P5</span><span>18 ottobre 2026</span></div>
+<div class="au-title">Mare Adriatico</div>
+</header>
+<div class="au-transport">
+<div class="au-wave" role="slider" tabindex="0" aria-label="Posizione della riproduzione" aria-valuemin="0" aria-valuemax="109" aria-valuenow="0" aria-valuetext="0:00"><canvas aria-hidden="true"></canvas><span class="au-cursor" hidden></span><span class="au-bubble" hidden></span></div>
+<div class="au-bar">
+<button class="au-play" type="button" aria-label="Riproduci"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.2h3.1v11.6H3.5zM9.4 2.2h3.1v11.6H9.4z"/></svg></button>
+<div class="au-time"><span data-cur>0:00</span><span class="au-sep">/</span><span data-dur>1:49</span></div>
+<span class="au-status" role="status" aria-live="polite"></span>
+</div>
+</div>
+<audio class="au-native" controls preload="none" src="/a/mare-18-19-ottobre/assets/261018_0044_master_onde_piu_forti.m4a"></audio>
+<dl class="au-specs">
+<div class="au-spec"><dt>Registrazione</dt><dd><span class="au-val">OM System LS-P5 · Mare Adriatico · 18 ottobre 2026</span></dd></div>
+<div class="au-spec"><dt>Master</dt><dd><span class="au-val">FLAC lossless · 24 bit / 96 kHz · stereo · 44,7 MB</span><a class="au-dl" href="/a/mare-18-19-ottobre/assets/261018_0044_master_onde_piu_forti.flac" download aria-label="Scarica — Master: FLAC lossless · 24 bit / 96 kHz · stereo · 44,7 MB"><span>Scarica</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7.2M2.9 5.4 6 8.5l3.1-3.1M1.5 10.8h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a></dd></div>
+<div class="au-spec"><dt>Ascolto</dt><dd><span class="au-val">M4A · AAC-LC 256 kbps · 48 kHz · stereo · 3,5 MB</span><a class="au-dl" href="/a/mare-18-19-ottobre/assets/261018_0044_master_onde_piu_forti.m4a" download aria-label="Scarica — Ascolto: M4A · AAC-LC 256 kbps · 48 kHz · stereo · 3,5 MB"><span>Scarica</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7.2M2.9 5.4 6 8.5l3.1-3.1M1.5 10.8h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a></dd></div>
+<div class="au-spec"><dt>Loudness</dt><dd><span class="au-val">−16,0 LUFS · true peak −1,1 dBTP · LRA 16,1 LU</span></dd></div>
+<div class="au-spec"><dt>Edizione</dt><dd><span class="au-val">passi e voce rimossi · dissolvenze di 6 secondi · onde enfatizzate · limiter true-peak</span></dd></div>
+</dl>
+<script class="au-peaks" type="application/json">{"duration":109.09,"buckets":1024,"resolution":0.1065,"peaks":[1,2,3,6,7,12,15,21,23,26,24,33,40,42,51,37,33,14,13,14,12,13,14,14,16,15,16,15,16,14,12,12,13,16,13,16,15,23,36,58,65,118,156,163,176,131,161,129,150,144,133,67,46,41,27,28,31,39,41,46,57,59,62,77,63,58,49,43,28,24,26,30,28,47,59,38,20,24,28,46,34,29,26,17,16,18,22,12,12,32,57,126,203,169,161,141,137,99,95,43,32,52,96,151,205,188,178,164,139,118,102,105,64,63,46,44,35,31,24,31,41,85,94,87,104,59,88,52,38,27,28,43,44,88,108,150,131,135,115,112,100,225,168,196,184,207,246,255,231,139,82,47,42,15,17,11,11,11,11,12,11,12,14,12,12,20,23,50,38,45,59,95,72,68,115,117,103,131,127,156,136,98,107,58,60,62,47,46,43,47,36,22,14,15,15,11,14,12,13,16,17,18,30,22,26,25,25,28,23,25,26,21,27,33,35,41,75,73,93,124,99,103,54,38,26,23,21,18,35,25,22,19,13,12,11,14,13,12,13,14,17,65,58,96,161,255,255,251,255,254,255,252,213,173,98,65,49,20,14,16,13,15,17,18,17,15,16,13,13,14,15,20,24,30,78,96,170,235,213,246,252,227,241,207,255,235,245,234,216,179,175,133,106,98,67,59,39,33,25,18,15,13,13,12,12,15,13,12,14,13,12,14,15,13,11,14,18,30,53,51,85,118,154,124,84,67,50,32,23,17,21,24,26,32,29,23,28,41,30,40,28,22,22,31,63,53,81,106,55,49,68,90,130,84,67,50,35,22,35,26,32,21,17,13,16,20,16,12,14,13,16,15,19,24,24,25,35,39,23,16,13,25,16,18,21,19,34,33,50,40,39,31,16,20,9,9,11,11,16,28,33,32,56,60,72,94,67,84,87,83,111,89,58,45,42,24,19,15,13,14,11,8,7,9,16,29,55,97,150,215,254,255,255,255,236,127,96,60,50,39,28,21,20,23,12,11,10,11,13,12,15,16,19,18,45,85,196,254,254,255,191,228,204,223,214,228,248,206,135,123,74,36,22,13,17,11,9,9,9,10,9,8,8,16,15,11,9,8,7,7,10,9,13,11,9,13,13,13,13,12,15,13,10,13,20,59,73,80,97,98,76,67,45,72,137,124,157,111,144,133,135,90,69,40,23,19,15,15,16,13,17,15,15,18,18,17,16,12,12,12,15,18,14,12,8,9,9,14,25,38,55,111,93,127,136,151,147,99,61,34,17,11,15,13,17,17,13,12,11,12,11,10,12,11,35,41,58,92,122,133,174,161,173,120,99,75,86,121,102,82,34,26,21,16,13,14,12,10,12,9,15,27,54,119,200,131,168,108,110,123,151,134,91,62,40,34,31,38,31,22,17,14,17,13,12,10,11,12,12,14,11,9,12,11,10,13,9,9,10,20,35,63,110,142,140,195,144,132,101,106,93,111,89,88,64,49,45,22,20,14,19,15,13,13,11,10,10,12,11,17,18,36,35,29,27,28,27,22,21,25,33,38,37,46,31,21,24,17,15,20,20,25,31,43,67,60,64,59,64,26,41,58,115,142,137,92,72,54,40,24,24,23,43,62,102,132,161,184,237,173,230,254,252,255,254,173,153,158,107,73,48,30,22,19,16,19,13,11,10,11,11,9,7,12,8,8,10,9,18,13,19,18,35,23,16,12,15,13,10,13,10,9,12,23,21,27,31,31,22,17,13,16,12,11,13,16,23,13,10,8,10,11,13,22,29,44,58,62,84,96,102,69,49,26,19,19,24,13,12,15,15,11,9,11,12,19,20,22,30,18,18,22,27,27,14,12,10,18,9,9,23,25,51,103,121,207,218,185,250,166,171,191,147,65,41,22,16,10,11,40,38,77,159,148,183,203,163,89,63,27,18,14,15,17,17,16,13,10,13,13,24,58,111,153,235,252,255,255,255,246,231,200,210,149,121,108,118,69,67,56,71,109,121,122,101,125,67,49,31,23,25,29,29,45,60,65,67,81,107,109,76,49,61,33,17,10,10,8,9,18,24,45,100,151,197,230,254,239,232,254,254,241,255,191,173,136,111,74,45,50,35,34,23,22,15,15,30,29,32,26,21,20,16,14,14,18,21,29,36,54,42,36,38,53,49,82,117,130,155,209,163,155,135,191,190,219,196,115,71,38,28,17,16,15,15,12,13,12,10,10,9,11,8,9,10,9,10,8,8,11,16,24,29,52,86,70,70,101,83,43,32,23,17,8,8,5,4,5,7,6,11,9,8,7,7,5,4,3,3,1,1,1,1,0]}</script>
+</div>
+<figcaption><span class="cap-caption">Un minuto e quarantanove secondi di mare Adriatico — il fruscio della risacca, lo schiocco delle onde e, sotto, il brusio che non si ferma mai.</span></figcaption>
+</figure>
+<figure class="audio" data-audio data-src="/a/mare-18-19-ottobre/assets/261019_0045_master_onde_piu_forti.m4a" data-duration="420.587" data-title="Mare Adriatico, il giorno dopo" data-artist="vuotogeometrico">
+<div class="au-card">
+<header class="au-head">
+<div class="au-kicker"><span>Field recording · OM System LS-P5</span><span>19 ottobre 2026</span></div>
+<div class="au-title">Mare Adriatico, il giorno dopo</div>
+</header>
+<div class="au-transport">
+<div class="au-wave" role="slider" tabindex="0" aria-label="Posizione della riproduzione" aria-valuemin="0" aria-valuemax="421" aria-valuenow="0" aria-valuetext="0:00"><canvas aria-hidden="true"></canvas><span class="au-cursor" hidden></span><span class="au-bubble" hidden></span></div>
+<div class="au-bar">
+<button class="au-play" type="button" aria-label="Riproduci"><svg class="i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.2v11.6L13.4 8z"/></svg><svg class="i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2.2h3.1v11.6H3.5zM9.4 2.2h3.1v11.6H9.4z"/></svg></button>
+<div class="au-time"><span data-cur>0:00</span><span class="au-sep">/</span><span data-dur>7:01</span></div>
+<span class="au-status" role="status" aria-live="polite"></span>
+</div>
+</div>
+<audio class="au-native" controls preload="none" src="/a/mare-18-19-ottobre/assets/261019_0045_master_onde_piu_forti.m4a"></audio>
+<dl class="au-specs">
+<div class="au-spec"><dt>Registrazione</dt><dd><span class="au-val">OM System LS-P5 · Mare Adriatico · 19 ottobre 2026</span></dd></div>
+<div class="au-spec"><dt>Master</dt><dd><span class="au-val">FLAC lossless · 24 bit / 48 kHz · stereo · 91,9 MB</span><a class="au-dl" href="/a/mare-18-19-ottobre/assets/261019_0045_master_onde_piu_forti_48k.flac" download aria-label="Scarica — Master: FLAC lossless · 24 bit / 48 kHz · stereo · 91,9 MB"><span>Scarica</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7.2M2.9 5.4 6 8.5l3.1-3.1M1.5 10.8h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a></dd></div>
+<div class="au-spec"><dt>Ascolto</dt><dd><span class="au-val">M4A · AAC-LC 256 kbps · 48 kHz · stereo · 13,5 MB</span><a class="au-dl" href="/a/mare-18-19-ottobre/assets/261019_0045_master_onde_piu_forti.m4a" download aria-label="Scarica — Ascolto: M4A · AAC-LC 256 kbps · 48 kHz · stereo · 13,5 MB"><span>Scarica</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1v7.2M2.9 5.4 6 8.5l3.1-3.1M1.5 10.8h9" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="square"/></svg></a></dd></div>
+<div class="au-spec"><dt>Loudness</dt><dd><span class="au-val">−16,0 LUFS · true peak −1,1 dBTP · LRA 12,1 LU</span></dd></div>
+<div class="au-spec"><dt>Edizione</dt><dd><span class="au-val">dissolvenze di 6 secondi · onde enfatizzate · limiter true-peak</span></dd></div>
+</dl>
+<script class="au-peaks" type="application/json">{"duration":420.587,"buckets":1024,"resolution":0.4107,"peaks":[4,15,28,35,36,35,32,16,16,68,172,55,112,216,181,93,112,35,128,213,176,135,82,68,17,106,129,105,182,122,169,185,135,31,63,118,64,254,254,177,64,212,125,43,134,166,57,45,36,43,60,38,32,20,25,17,55,53,18,33,82,195,147,22,18,19,14,12,74,233,86,32,22,83,109,104,95,145,44,199,247,124,30,33,30,57,129,141,129,149,27,19,19,31,235,254,116,30,18,200,255,171,34,26,24,39,104,86,22,11,55,158,174,130,51,22,11,46,76,54,52,39,18,27,83,227,255,253,79,28,28,25,14,23,58,23,18,19,97,102,52,48,192,253,150,25,18,65,47,22,65,147,115,121,247,188,44,45,17,38,89,158,188,253,155,37,37,43,36,123,108,44,56,74,253,255,65,71,38,40,78,118,111,113,191,254,255,200,73,82,75,36,24,64,95,74,129,120,114,53,17,32,136,195,157,48,15,19,44,148,254,82,27,32,32,254,254,168,87,133,178,21,55,237,255,255,255,171,91,207,138,102,105,53,39,72,101,37,49,43,29,40,86,79,23,21,81,210,255,255,152,98,52,21,23,16,50,65,29,24,35,85,108,110,162,133,88,70,119,126,60,140,154,113,86,255,202,203,232,161,65,50,141,156,92,67,62,46,77,210,238,255,255,66,18,95,214,255,246,197,157,67,31,21,22,19,43,101,121,77,87,156,88,17,31,29,83,73,95,102,36,47,81,44,47,40,120,215,145,79,22,59,39,27,35,39,82,86,211,218,54,16,18,14,64,230,146,49,18,23,150,210,232,158,57,16,31,153,255,180,116,50,66,66,123,125,63,72,133,176,182,197,179,168,249,200,133,123,76,39,24,24,35,18,253,255,254,194,196,111,34,23,182,105,39,35,222,220,194,192,204,55,17,15,34,252,255,245,114,43,16,11,13,35,137,209,255,255,255,63,46,104,107,39,255,250,167,84,40,86,90,251,240,81,35,25,17,52,57,72,134,195,93,122,47,23,72,185,217,186,150,104,28,17,55,136,220,139,20,43,37,20,138,192,89,236,200,164,223,183,109,38,57,32,102,189,216,139,93,124,100,35,255,255,165,87,64,27,123,255,160,193,215,103,74,158,113,92,135,84,25,42,88,76,97,95,24,31,63,55,32,80,81,203,254,254,109,93,72,55,37,52,157,57,67,61,101,160,254,98,81,57,29,106,205,168,211,138,46,36,193,254,167,73,31,20,25,28,24,39,98,159,196,201,55,34,29,78,255,255,255,255,244,72,22,18,25,67,221,214,190,71,39,43,20,27,35,80,147,59,22,57,111,21,18,35,75,92,122,88,190,255,126,208,64,16,13,18,16,61,41,32,64,64,64,74,103,100,87,36,43,14,12,40,185,244,254,102,43,35,37,74,65,17,16,142,225,255,36,19,12,9,80,126,115,120,132,43,22,23,20,12,71,76,136,141,97,27,21,15,24,26,31,131,55,68,52,43,22,11,53,127,197,255,173,155,37,34,32,74,94,193,113,35,37,32,22,23,116,156,154,121,124,83,61,147,170,191,68,50,27,23,18,15,100,90,51,92,137,136,166,29,24,24,24,34,32,130,103,210,124,38,17,14,22,17,24,25,99,214,208,255,188,44,60,43,28,77,173,253,255,254,133,26,43,58,57,51,35,20,71,201,198,154,136,33,19,40,91,88,44,79,142,78,26,20,93,137,53,40,33,77,136,104,26,16,25,40,33,39,87,255,173,206,49,45,43,98,198,255,146,45,43,196,255,255,184,34,19,33,51,85,255,227,55,38,22,25,71,237,226,165,175,54,51,98,236,208,255,210,83,38,31,39,32,29,24,127,197,204,255,255,255,130,30,41,24,165,176,125,119,127,210,188,153,117,41,32,62,96,31,34,34,60,78,54,163,147,255,153,49,83,86,48,41,123,186,146,69,80,45,33,32,34,47,71,96,152,254,232,166,62,38,31,45,38,47,57,106,218,200,119,52,46,75,164,255,150,40,52,30,38,103,169,211,245,187,85,38,37,27,35,39,44,159,242,254,120,91,42,42,38,37,28,40,110,131,208,161,56,54,37,29,105,254,221,221,151,178,229,242,255,105,53,37,38,80,197,245,192,92,47,89,189,255,237,140,178,83,50,46,87,76,25,39,31,27,83,50,36,60,253,255,255,135,50,35,27,35,155,88,63,178,119,78,72,72,33,58,96,77,54,99,40,30,20,46,25,25,24,26,34,35,28,28,30,34,31,38,47,27,24,20,17,30,53,39,27,56,239,242,182,223,223,49,18,36,29,29,18,17,13,14,5]}</script>
+</div>
+<figcaption><span class="cap-caption">Sette minuti di mare Adriatico, il giorno dopo. Verso il minuto 3:30 passa qualcuno sui sassi.</span></figcaption>
+</figure>
+      </article>
+      <nav class="pager" id="pager"><a class="prev" href="/a/the-garlasco-case-and-the-building-of-an-llm-investigation-wiki/"><span class="label">← Newer</span><span>The Garlasco Case and the Building of an LLM Investigation Wiki</span></a><a class="next" href="/a/sostantivi-fastidiosi/"><span class="label">Older →</span><span>Sostantivi fastidiosi</span></a></nav>
+    </div>
+  </section>
+
+  <!-- ====================== RIGHT ====================== -->
+  <aside class="pane right">
+    <canvas class="backdrop walk" aria-hidden="true"></canvas>
+    <div class="top">
+      <a href="/" class="mark" data-mark aria-label="vuotogeometrico"></a>
+      <div class="who">
+        <div class="name">vuotogeometrico</div>
+        <div class="role"><span class="role-word" data-tag="photography">photography</span>, <span class="role-word" data-tag="software-engineering">software engineering</span>, <span class="role-word on" data-tag="random">thoughts</span></div>
+      </div>
+    </div>
+
+    <div class="about">
+      <p>Vuoto geometrico è l&#39;incubo ricorrente della mia dormiveglia infantile. È uno spazio senza confini, in cui una linea retta, seguita con gli occhi, accelera e collassa su sé stessa. O un cerchio che si restringe fino a diventare un punto, o si allarga fino a togliere il respiro.</p>
+      <p>In questo angolo del web cerco di mettere insieme temi fotografici, e ogni tanto rigurgito qualche pensiero sul mondo del software o qualsiasi altra cosa mi passi per la testa.</p>
+      <a class="email" data-email="bW9jLmxpYW1nQHJtdG5jbXNt" data-goatcounter-click="email-click" data-goatcounter-title="Email link">msmcntmr [at] gmail [dot] com</a>
+    </div>
+
+    <div class="pane-tools">
+      <div class="text-size" data-text-size aria-label="Text size">
+        <button type="button" data-size="16" aria-label="Small">A</button>
+        <button type="button" data-size="18" aria-label="Medium">A</button>
+        <button type="button" data-size="20" aria-label="Large">A</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="panel-swap" data-panel-swap aria-label="Swap panel backgrounds" title="Swap panel backgrounds">
+        <span class="half" aria-hidden="true"></span>
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ====================== FULLSCREEN IMAGE MODAL ====================== -->
+<div class="modal" id="modal" hidden>
+  <div class="scrim"></div>
+  <div class="modal-inner">
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-meta">
+      <div class="eyebrow">Plate</div>
+      <h2 id="m-title">—</h2>
+      <p class="caption" id="m-caption" hidden></p>
+      <div class="desc" id="m-desc" hidden></div>
+      <dl class="tech" id="m-tech"></dl>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== FIGURE DATA ====================== -->
+<script id="figdata" type="application/json">[]</script>
+<script src="/assets/article.js"></script>
+
+<script src="/assets/audio.js"></script>
+<script src="/assets/walk.js"></script>
+<script data-goatcounter="https://vuotogeometrico.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+</body>
+</html>

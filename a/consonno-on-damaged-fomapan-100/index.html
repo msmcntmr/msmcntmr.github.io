@@ -895,6 +895,210 @@
     .modal-meta dl.tech{ margin-top: 16px; }
   }
 
+  /* ---------- audio player (:::audio block) ---------- */
+  figure.audio{
+    margin: 30px 0 40px;
+    padding: 0;
+    display: block;
+    color: var(--ink);
+  }
+  figure.audio .au-card{
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--bg) 42%, var(--panel));
+    padding: 20px 22px 12px;
+  }
+  figure.audio .au-head{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  figure.audio .au-kicker{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-kicker span:first-child{ color: color-mix(in oklab, var(--ink) 72%, transparent); }
+  figure.audio .au-title{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    font-size: calc(var(--fs, 14px) * 1.5);
+    line-height: 1.18;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  figure.audio .au-transport{ display: block; }
+  figure.audio .au-wave{
+    position: relative;
+    height: 104px;
+    margin: 0 -4px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-wave canvas{
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  figure.audio .au-wave:focus-visible{
+    outline: 1.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+  figure.audio .au-cursor{
+    position: absolute;
+    top: -2px; bottom: -2px;
+    width: 1px;
+    background: color-mix(in oklab, var(--ink) 42%, transparent);
+    pointer-events: none;
+    transform: translateX(-0.5px);
+  }
+  figure.audio .au-bubble{
+    position: absolute;
+    top: -24px;
+    transform: translateX(-50%);
+    padding: 3px 6px 2px;
+    background: var(--ink);
+    color: var(--panel);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  figure.audio .au-bar{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    min-height: 46px;
+  }
+  figure.audio .au-play{
+    flex: none;
+    width: 46px; height: 46px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-play:hover{ background: var(--ink); color: var(--panel); }
+  figure.audio .au-play:focus-visible{ outline: 2px solid var(--ink); outline-offset: 3px; }
+  figure.audio .au-play svg{ width: 15px; height: 15px; fill: currentColor; display: none; }
+  figure.audio .au-play .i-play{ display: block; margin-left: 2px; }
+  figure.audio.is-playing .au-play .i-play{ display: none; }
+  figure.audio.is-playing .au-play .i-pause{ display: block; }
+  figure.audio.is-loading .au-play{ opacity: .55; cursor: progress; }
+  figure.audio .au-time{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  figure.audio .au-time [data-cur]{ display: inline-block; min-width: 3.1ch; }
+  figure.audio .au-time .au-sep, figure.audio .au-time [data-dur]{ color: var(--mute); }
+  figure.audio .au-time .au-sep{ margin: 0 2px; }
+  figure.audio .au-status{
+    margin-left: auto;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--mute);
+    text-align: right;
+    font-style: italic;
+  }
+  figure.audio.has-error .au-status{ color: var(--ink); }
+  figure.audio .au-native{ width: 100%; display: block; }
+  figure.audio.is-enhanced .au-native{ display: none; }
+  figure.audio:not(.is-enhanced) .au-transport{ display: none; }
+  figure.audio .au-specs{
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  figure.audio .au-spec{
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 9px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  figure.audio .au-spec:last-child{ border-bottom: 0; padding-bottom: 4px; }
+  figure.audio .au-spec dt{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-spec dd{
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    min-width: 0;
+  }
+  figure.audio .au-val{
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--ink) 86%, transparent);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  figure.audio .au-dl{
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-dl svg{ width: 11px; height: 11px; display: block; }
+  figure.audio .au-dl:hover, figure.audio .au-dl:focus-visible{
+    background: var(--ink); color: var(--panel); border-color: var(--ink);
+  }
+  figure.audio .au-dl:focus-visible{ outline: none; }
+  figure.audio figcaption{
+    margin-top: 14px;
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.55;
+    color: var(--mute);
+    max-width: 60ch;
+  }
+  figure.audio figcaption .cap-caption{ font-style: italic; text-wrap: pretty; }
+
   /* ---------- responsive ---------- */
   @media (max-width: 1100px){
     .body{
@@ -928,6 +1132,22 @@
     .body h3{ font-size: calc(var(--fs, 14px) * 1.1); }
     .abstract{ font-size: calc(var(--fs, 14px) * 1.12); }
     figure.diagram{ padding: 16px 8px; }
+    figure.audio{ margin: 22px 0 30px; }
+    figure.audio .au-card{ padding: 16px 14px 10px; }
+    figure.audio .au-head{ margin-bottom: 14px; }
+    figure.audio .au-title{ font-size: calc(var(--fs, 14px) * 1.32); }
+    figure.audio .au-wave{ height: 72px; margin: 0 -2px; }
+    figure.audio .au-bar{ gap: 12px; }
+    figure.audio .au-play{ width: 44px; height: 44px; }
+    figure.audio .au-status{ font-size: 11px; }
+    figure.audio .au-spec{ grid-template-columns: 1fr; row-gap: 2px; padding: 9px 0 10px; }
+    figure.audio .au-spec dd{ grid-template-columns: 1fr; row-gap: 9px; justify-items: start; }
+    figure.audio .au-dl{ min-height: 44px; padding: 8px 14px; }
+  }
+
+  @media (max-width: 380px){
+    figure.audio .au-card{ padding: 14px 12px 10px; }
+    figure.audio .au-wave{ height: 64px; }
   }
 
   @media (prefers-reduced-motion: reduce){
@@ -1022,6 +1242,7 @@
 <!-- ====================== FIGURE DATA ====================== -->
 <script id="figdata" type="application/json">[{"src":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_002.jpg","title":"The Minaret building, I","caption":"Tilt-shift photograph of the Minaret, taken from what remains of the road that runs along its northern side","description":"The “minaret” is the most imposing building in the entire “city of toys”. At its centre stands a tower which, according to Mario Bagno, everyone would admire and remember. The structure takes its name from the resemblance of that tower to the one found in almost every mosque, from which the muezzin calls the faithful to prayer. On the ground floor there was a long shopping arcade with spaces used as shops, while the first and second floors contained a series of apartments of roughly 70 sqm each. In front of the complex stood a large fountain that produced dramatic jets of water.\n","tech":{"Camera":"4x5\" Field camera","Film":"Fomapan 100","Lens":"Rodenstock Sironar-N 210mm f/5.6","Aperture":"f/16","Developer":"Adox Rodinal"},"ratio":"1756/2200","img":{"widths":[640,1024,1600,1756],"avif":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_002@{w}w.avif","webp":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_002@{w}w.webp","fallback":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_002@{w}w.jpg"}},{"src":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_003.jpg","title":"The Minaret building, II","caption":"The upper part of the Minaret, including the dome and tower, photographed from its own roof","description":"The “minaret” is the most imposing building in the entire “city of toys”. At its centre stands a tower which, according to Mario Bagno, everyone would admire and remember. The structure takes its name from the resemblance of that tower to the one found in almost every mosque, from which the muezzin calls the faithful to prayer. On the ground floor there was a long shopping arcade with spaces used as shops, while the first and second floors contained a series of apartments of roughly 70 sqm each. In front of the complex stood a large fountain that produced dramatic jets of water.\n","tech":{"Camera":"4x5\" Field camera","Film":"Fomapan 100","Lens":"Fujinon SW 125mm f/8","Aperture":"f/16","Developer":"Adox Rodinal"},"ratio":"1752/2200","img":{"widths":[640,1024,1600,1752],"avif":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_003@{w}w.avif","webp":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_003@{w}w.webp","fallback":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_003@{w}w.jpg"}},{"src":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_004.jpg","title":"A fountain","caption":"The concrete structure of a large fountain, barely visible among the brambles and wild vegetation that have covered much of the area over the decades.","description":"The concrete structure of a large fountain, barely visible among the brambles and wild vegetation that have covered much of the area over the decades. I don't remember exactly where I found this, nor if it's related to the Minaret.\n","tech":{"Camera":"4x5\" Field camera","Film":"Fomapan 100","Lens":"Rodenstock Sironar-N 210mm f/5.6","Aperture":"f/5.6","Developer":"Adox Rodinal"},"ratio":"1754/2200","img":{"widths":[640,1024,1600,1754],"avif":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_004@{w}w.avif","webp":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_004@{w}w.webp","fallback":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_004@{w}w.jpg"}},{"src":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_001.jpg","title":"Ruins near the entrance of the village","caption":"What remains of a water tank and an attached, unidentified building.","description":"Walking downhill along the area’s only access road, one eventually reaches the entrance — if it can really be called that — to the city of toys. The Minaret immediately comes into view on the left, while on the right are buildings I was unable to identify more precisely. The first of these is in this state, having been completely gutted over the years. A water cistern can be seen beside it, which I prudently kept my distance from.\n","tech":{"Camera":"4x5\" Field camera","Film":"Fomapan 100","Lens":"Schneider Super Angulon 75mm f/5.6","Aperture":"f/16","Developer":"Adox Rodinal"},"ratio":"2200/1750","img":{"widths":[640,1024,1600,2200],"avif":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_001@{w}w.avif","webp":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_001@{w}w.webp","fallback":"/a/consonno-on-damaged-fomapan-100/assets/4x5-Consonno_001@{w}w.jpg"}}]</script>
 <script src="/assets/article.js"></script>
+
 
 <script src="/assets/photo.js"></script>
 <script data-goatcounter="https://vuotogeometrico.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>

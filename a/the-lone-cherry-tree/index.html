@@ -1,0 +1,1249 @@
+<!doctype html>
+<html lang="en" data-tag="photography">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>The lone cherry tree — vuotogeometrico</title>
+<meta name="description" content="For a while I lived in an area where people talked about a lone cherry tree at the edge of a field. I knew of it for a long time, but I had never gone to see it, until the spring of 2018 when I finally decided to pay …" />
+<link rel="canonical" href="https://centemeri.com/a/the-lone-cherry-tree/" />
+<meta property="og:type" content="article" />
+<meta property="og:site_name" content="vuotogeometrico" />
+<meta property="og:title" content="The lone cherry tree" />
+<meta property="og:description" content="For a while I lived in an area where people talked about a lone cherry tree at the edge of a field. I knew of it for a long time, but I had never gone to see it, until the spring of 2018 when I finally decided to pay …" />
+<meta property="og:url" content="https://centemeri.com/a/the-lone-cherry-tree/" />
+<meta property="og:image" content="https://centemeri.com/a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.jpg" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="The lone cherry tree" />
+<meta name="twitter:description" content="For a while I lived in an area where people talked about a lone cherry tree at the edge of a field. I knew of it for a long time, but I had never gone to see it, until the spring of 2018 when I finally decided to pay …" />
+<meta name="twitter:image" content="https://centemeri.com/a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.jpg" />
+<link rel="icon" type="image/svg+xml" href="/assets/favicon.svg" />
+<link rel="alternate" type="application/atom+xml" title="vuotogeometrico" href="https://centemeri.com/feed.xml" />
+<link rel="stylesheet" href="/assets/shared.css" />
+<script>
+  window.__SF_DEFAULTS = {"typeface":"geist","titleface":"ebgaramond","textSize":18,"leading":1.55,"columnRatio":57,"bodyWidth":72,"palette":"warm-cream","scrim":"light","hover":"underline","panels":"swapped"};
+</script>
+<script src="/assets/shared.js"></script>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: var(--fs, 14px);
+    line-height: var(--lh, 1.55);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    letter-spacing: -0.005em;
+  }
+  ::selection{ background: var(--ink); color: var(--panel); }
+  a{ color: inherit; text-decoration: none; }
+
+  /* ---------- layout ---------- */
+  .stage{
+    display: grid;
+    grid-template-columns: minmax(0, var(--col-l, 58fr)) minmax(340px, var(--col-r, 42fr));
+    min-height: 100vh;
+    transition: grid-template-columns .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .pane{ padding: 88px clamp(40px, 6vw, 96px) 120px; }
+  .left{ background: var(--pane-left-bg, var(--bg)); transition: background-color .5s ease; }
+  .right{
+    background: var(--pane-right-bg, var(--panel));
+    position: sticky;
+    top: 0;
+    align-self: start;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-bottom: 88px;
+    transition: background-color .5s ease;
+  }
+  /* a faint animated backdrop in the top half of the pane, fading out towards
+     the middle: falling code on software-engineering articles
+     (assets/rain.js), a photographic one on photography articles
+     (assets/photo.js), a wandering pen trace on random articles
+     (assets/walk.js) */
+  .right > .backdrop{
+    position: absolute; top: 0; left: 0;
+    width: 100%; height: 50%;
+    pointer-events: none; z-index: -1;     /* above the pane colour, under its content */
+    color: var(--ink);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+            mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 100%);
+  }
+  .right:has(> .backdrop){ isolation: isolate; }
+  @media (max-width: 1024px){ .right > .backdrop{ display: none; } }
+
+  /* ---------- reading rail: progress line in the article's right margin ----
+     A barely-there hairline, fixed to the viewport, sits past the sidenotes;
+     the part of the article on screen is drawn in ink over it. Short ticks mark the
+     chapters and darken once passed; the current chapter's title shows beside
+     its tick, and pointing near the rail lists every chapter.
+     article.js sets --seam-x from the article's right edge. Two-column
+     layout only. */
+  .seam{
+    --a: 0; --b: 0;                  /* 0..1 window on the rail, set by article.js */
+    --seam-pad: 32px;
+    --run: calc(100vh - 2 * var(--seam-pad));
+    position: fixed; left: var(--seam-x, -100px); top: 0;
+    width: 0; height: 100vh;
+    pointer-events: none;
+    z-index: 3;
+    opacity: 0;
+    transition: opacity .8s ease .2s;
+  }
+  .seam.on{ opacity: 1; }
+  /* open list: one backing for the whole rail, solid at the line and fading
+     to nothing towards the article, so the titles read over sidenotes without
+     each sitting on its own hard-edged box */
+  .seam::before{
+    content: ''; position: absolute; top: 0; height: 100vh;
+    right: -24px; width: 272px;
+    background: linear-gradient(to right,
+      transparent,
+      color-mix(in oklab, var(--pane-left-bg, var(--bg)) 85%, transparent) 40px,
+      var(--pane-left-bg, var(--bg)) 80px);
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease;
+  }
+  .seam.open::before{ opacity: 1; }
+  /* the rail is ink at low strength, so it reads the same on white and
+     warm-cream (and if the reader swaps the two panes) */
+  /* track and segment share a mask that cuts a short gap at every chapter
+     tick, so the rail reads as one stretch per chapter (set by article.js) */
+  .seam-line{
+    position: absolute; left: -2px; top: 0;
+    width: 4px; height: 100vh;
+    -webkit-mask-image: var(--gaps, none);
+            mask-image: var(--gaps, none);
+  }
+  .seam-track, .seam-fill{
+    position: absolute; left: 1.5px; top: var(--seam-pad);
+    width: 1px;
+  }
+  .seam-track{ height: var(--run); background: color-mix(in oklab, var(--ink) 9%, transparent); }
+  /* the stretch of the article currently on screen; article.js moves its
+     two ends on springs, so it stretches while scrolling and settles back */
+  .seam-fill{
+    left: 1px; width: 2px; border-radius: 1px;
+    top: calc(var(--seam-pad) + var(--run) * var(--a));
+    height: calc(var(--run) * (var(--b) - var(--a)));
+    background: color-mix(in oklab, var(--ink) 55%, transparent);
+  }
+  .seam-ticks{ position: absolute; inset: 0; }
+  .seam-tick{
+    position: absolute; left: 0;
+    top: calc(var(--seam-pad) + var(--run) * var(--at));
+    width: 24px; height: 14px;
+    transform: translate(-50%, -50%);
+    padding: 0; border: 0; background: none; cursor: pointer;
+    pointer-events: auto;
+  }
+  .seam-tick::before{
+    content: ''; position: absolute; left: 50%; top: 50%;
+    width: 9px; height: 1px; transform: translate(-50%, -50%);
+    background: color-mix(in oklab, var(--ink) 22%, transparent);
+    transition: background-color .4s ease, width .3s cubic-bezier(.2,.7,.2,1);
+  }
+  .seam-tick.passed::before{ background: color-mix(in oklab, var(--ink) 55%, transparent); }
+  .seam-tick:hover::before{ width: 15px; background: var(--ink); }
+  /* hover strip: pointing near the rail opens the full chapter list */
+  .seam-zone{
+    position: absolute; left: -26px; width: 52px; top: 0; height: 100vh;
+    pointer-events: auto;
+  }
+  /* chapter titles sit on the article side, right-aligned against the rail.
+     Closed: only the current chapter's title shows, over a soft patch of the
+     pane colour that fades out on every side (no hard-edged box over the
+     sidenotes it may pass). Open: every title, as a contents list. */
+  .seam-tick span{
+    position: absolute; right: 20px; top: 50%; z-index: 0;
+    transform: translate(4px, calc(-50% + var(--dy, 0px)));
+    /* one layout, open or closed: a title keeps to the gap between the text
+       column and the rail (--seam-room, set by article.js), wrapping when it
+       is too long, so nothing reflows as the list opens or closes */
+    width: max-content; max-width: var(--seam-room, 300px); text-align: right;
+    text-wrap: balance;
+    font-family: var(--title-font, inherit); font-weight: 500;
+    font-size: 14px; line-height: 1.3;
+    color: var(--mute);
+    padding: 2px 4px 2px 10px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .25s ease, transform .3s cubic-bezier(.2,.7,.2,1), color .25s ease;
+  }
+  .seam-tick span::before{
+    content: ''; position: absolute; z-index: -1;
+    inset: -14px -16px -14px -36px;
+    background: var(--pane-left-bg, var(--bg));
+    -webkit-mask-image:
+      linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 12px), transparent),
+      linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    -webkit-mask-composite: source-in;
+            mask-image:
+      linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 12px), transparent),
+      linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+            mask-composite: intersect;
+  }
+  .seam.open .seam-tick span::before{ display: none; }
+  .seam-tick.passed span{ color: color-mix(in oklab, var(--ink) 70%, var(--mute)); }
+  .seam-tick.current span{ color: var(--ink); }
+  .seam-tick.current span,
+  .seam.open .seam-tick span{ opacity: 1; transform: translate(0, calc(-50% + var(--dy, 0px))); }
+  /* with no usable gap (narrow two-column) the closed title stays hidden,
+     and the list's titles run on one line over the text instead */
+  .seam.cramped .seam-tick span{ white-space: nowrap; max-width: 300px; }
+  .seam.cramped:not(.open) .seam-tick span{ opacity: 0; }
+  .seam.open .seam-tick span{
+    pointer-events: auto; cursor: pointer;
+  }
+  .seam.open .seam-tick span:hover{ color: var(--ink); }
+  /* in the list, the current chapter keeps the tick at full ink */
+  .seam-tick.current::before{ width: 13px; background: var(--ink); }
+  @media (max-width: 1024px){ .seam{ display: none; } }
+
+  /* ---------- mark ---------- */
+  .mark{
+    display: inline-block;
+    width: 32px; height: 32px;
+    color: var(--ink);
+    margin-bottom: 72px;
+    overflow: visible;
+  }
+  .mark svg{ display:block; width:100%; height:100%; overflow: visible; }
+
+  /* ---------- back nav ---------- */
+  .back{
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: var(--fs, 14px);
+    color: var(--mute);
+    margin-bottom: 64px;
+    transition: color .35s ease;
+  }
+  .back .arr{
+    display: inline-block;
+    transition: transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .back:hover{ color: var(--ink); }
+  .back:hover .arr{ transform: translateX(-4px); }
+
+  /* ---------- article meta + title ---------- */
+  .meta{
+    color: var(--mute);
+    font-size: var(--fs, 14px);
+    margin-bottom: 18px;
+    font-variant-numeric: tabular-nums;
+  }
+  .ttl{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    font-size: clamp(22px, 1.6vw + 12px, 30px);
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    margin: 0 0 56px;
+    max-width: 22ch;
+    text-wrap: balance;
+  }
+  /* per-face nudges so each option reads at its best */
+  body[data-titleface="instrument"]   .ttl{ font-weight: 400; font-style: italic; letter-spacing: -0.002em; font-size: clamp(28px, 2vw + 14px, 40px); line-height: 1.1; }
+  body[data-titleface="newsreader"]   .ttl{ font-weight: 400; letter-spacing: -0.005em; font-size: clamp(26px, 1.9vw + 13px, 36px); line-height: 1.15; }
+  body[data-titleface="bricolage"]    .ttl{ font-weight: 600; letter-spacing: -0.02em; font-size: clamp(28px, 2vw + 14px, 40px); line-height: 1.05; font-variation-settings: "opsz" 96; }
+  body[data-titleface="ebgaramond"]   .ttl{ font-weight: 500; letter-spacing: 0; font-size: clamp(26px, 1.9vw + 13px, 36px); line-height: 1.18; }
+  body[data-titleface="grotesk"]      .ttl{ font-weight: 500; letter-spacing: -0.015em; }
+  body[data-titleface="syne"]         .ttl{ font-weight: 600; letter-spacing: -0.015em; }
+
+  /* ---------- body (grid: text + sidenotes) ---------- */
+  .body{
+    display: grid;
+    grid-template-columns: minmax(0, var(--body-ch, 48ch)) 160px;
+    column-gap: 48px;
+    align-items: start;
+    font-size: calc(var(--fs, 14px) + 1px);
+    line-height: var(--lh, 1.55);
+  }
+  /* everything flows in the text column; only sidenotes use column 2
+     (lists and rules used to auto-place into the 160px sidenote track) */
+  .body > :not(.sidenote){ grid-column: 1; }
+
+  .body ul, .body ol{
+    margin: 0 0 1.2em;
+    padding-left: 1.3em;
+    line-height: calc(var(--lh, 1.55) * 1.08);
+  }
+  .body li{ margin-bottom: .5em; padding-left: .2em; }
+  .body li::marker{ color: var(--mute); }
+  .body li a[href]{ overflow-wrap: anywhere; }
+  .body hr{
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1.2em 0 2.4em;
+  }
+  .body hr + :is(h2, h3){ margin-top: 0; }
+
+  /* tables: scroll inside their own box on narrow screens */
+  .body .table-wrap{
+    margin: 12px 0 36px;
+    overflow-x: auto;
+  }
+  .body table{
+    width: 100%;
+    min-width: 30em; /* below this, scroll inside .table-wrap instead of crushing columns */
+    border-collapse: collapse;
+    font-size: calc(var(--fs, 14px) * 0.85);
+    line-height: 1.45;
+    font-variant-numeric: tabular-nums;
+  }
+  .body th, .body td{
+    padding: 8px 12px 8px 0;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    text-align: left;
+  }
+  .body thead th{
+    font-weight: 500;
+    color: var(--mute);
+    border-bottom-color: color-mix(in oklab, var(--ink) 35%, transparent);
+  }
+  .body th:last-child, .body td:last-child{ padding-right: 0; }
+  .body td code{ white-space: nowrap; }
+  /* endnotes: everything after a final rule + heading (heading keeps its size) */
+  .body hr.endnotes-rule ~ :is(p, ul, ol, blockquote){
+    font-size: calc(var(--fs, 14px) * 0.85);
+  }
+  .body hr.endnotes-rule ~ :is(ul, ol) li{ margin-bottom: .35em; }
+  .body > .sidenote{ grid-column: 2; }
+  .sidenote a, .sidenote code{ overflow-wrap: anywhere; }
+  /* two-column layout: a note hangs beside its paragraph without making
+     the grid row taller (which opened gaps between sections); article.js
+     nudges a note down only if it would overlap the previous one */
+  @media (min-width: 1101px){
+    .body > .sidenote{
+      height: 0;
+      margin-bottom: 0;
+      overflow: visible;
+      position: relative;
+    }
+  }
+
+  .body p{
+    margin: 0 0 1.2em;
+    text-wrap: pretty;
+    line-height: calc(var(--lh, 1.55) * 1.08);
+  }
+  .body p:last-child{ margin-bottom: 0; }
+
+  .body blockquote{
+    margin: 0 0 1.2em;
+    padding: 2px 0 2px 20px;
+    border-left: 2px solid color-mix(in oklab, var(--ink) 28%, transparent);
+    font-style: italic;
+  }
+  .body blockquote em{ font-style: normal; }
+  .body blockquote > :last-child{ margin-bottom: 0; }
+  .body blockquote li:last-child{ margin-bottom: 0; }
+
+  /* section headings: same face as the article title, quieter than it */
+  .body h2, .body h3{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    text-wrap: balance;
+    margin: 1.5em 0 0.7em; /* + the preceding paragraph's 1.2em */
+  }
+  .body h2{ font-size: calc(var(--fs, 14px) * 1.4); }
+  .body h3{ font-size: calc(var(--fs, 14px) * 1.15); }
+  body[data-titleface="instrument"] .body :is(h2, h3){ font-weight: 400; font-style: italic; }
+  body[data-titleface="newsreader"] .body :is(h2, h3){ font-weight: 400; }
+  .body em{ font-style: italic; }
+
+  /* ---------- prose links ----------
+     Resting: hairline rule at 30% ink, like the index entries.
+     Hover: an ink line sweeps in from the left over it. Painted with
+     background gradients (not ::after) so it survives line wraps. */
+  .body a[href]{
+    color: inherit;
+    text-decoration: none;
+    padding-bottom: 0.12em;
+    background-image:
+      linear-gradient(currentColor, currentColor),
+      linear-gradient(color-mix(in oklab, currentColor 30%, transparent),
+                      color-mix(in oklab, currentColor 30%, transparent));
+    background-repeat: no-repeat;
+    background-position: 0 100%, 0 100%;
+    background-size: 0% 1px, 100% 1px;
+    transition: background-size .45s cubic-bezier(.2,.7,.2,1);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .body a[href]:hover,
+  .body a[href]:focus-visible{ background-size: 100% 1px, 100% 1px; }
+
+  /* the build marks outbound links target="_blank"; they get the arrow
+     used elsewhere on the site, so "leaves the page" is visible up front */
+  .body a[target="_blank"]::after{
+    content: "\2197";
+    display: inline-block;
+    font-size: .78em;
+    line-height: 1;
+    margin-left: .18em;
+    vertical-align: .15em;
+    color: var(--mute);
+    transform: translate(-1px, 1px);
+    transition: transform .35s cubic-bezier(.2,.7,.2,1), color .25s ease;
+  }
+  .body a[target="_blank"]:hover::after{
+    color: var(--ink);
+    transform: translate(0, 0);
+  }
+
+  /* footnote markers keep their own (underline-free) treatment */
+  .body sup.fn-ref a[href]{
+    background-image: none;
+    padding-bottom: 0;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .body a[href], .body a[target="_blank"]::after{ transition: none; }
+  }
+
+  /* ---------- footnote markers ---------- */
+  sup.fn-ref{
+    font-size: 0.7em;
+    line-height: 0;
+    vertical-align: super;
+    padding: 0 1px 0 2px;
+  }
+  sup.fn-ref a{
+    color: var(--mute);
+    border-bottom: 1px solid transparent;
+    transition: color .2s ease, border-color .2s ease;
+    font-variant-numeric: tabular-nums;
+  }
+  sup.fn-ref a:hover,
+  sup.fn-ref a.is-hover{
+    color: var(--ink);
+  }
+
+  /* sentence wrappers (for highlight-on-footnote-hover) */
+  .body p .sent{
+    border-radius: 2px;
+    padding: 1px 2px;
+    margin: 0 -2px;
+    background-color: transparent;
+    box-shadow: inset 0 0 0 0 transparent;
+    transition: background-color .25s ease, box-shadow .25s ease;
+  }
+  .body p .sent.is-hover-sent{
+    background-color: color-mix(in oklab, var(--ink) 9%, transparent);
+  }
+
+  /* ---------- sidenotes ---------- */
+  .sidenote{
+    font-size: calc(var(--fs, 14px) / 2 + 5px); /* 16→13, 18→14, 20→15 */
+    line-height: 1.5;
+    color: var(--mute);
+    margin: 0 0 24px;
+    font-variant-numeric: tabular-nums;
+    padding-top: 4px;
+    border-top: 1px solid var(--line);
+    transition: color .25s ease, border-color .25s ease;
+  }
+  .sidenote .num{
+    display: inline-block;
+    margin-right: 6px;
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .sidenote.is-hover{ color: var(--ink); border-top-color: var(--ink); }
+
+  /* ---------- figures (images) ---------- */
+  figure.photo{
+    margin: 28px 0 36px;
+    padding: 0;
+    cursor: zoom-in;
+    display: block;
+  }
+  figure.photo .ph{
+    width: 100%;
+    aspect-ratio: var(--ratio, 4/3);
+    overflow: hidden;
+    position: relative;
+    background: var(--panel);
+    transition: transform .6s cubic-bezier(.2,.7,.2,1);
+  }
+  figure.photo:hover .ph{ transform: translateY(-2px); }
+  figure.photo .ph picture{ display: contents; }
+  figure.photo .ph img{
+    display: block; width: 100%; height: 100%;
+    object-fit: cover;
+  }
+  figure.photo .ph.placeholder{
+    background:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ink) 6%, transparent) 0 1px,
+        transparent 1px 12px
+      ),
+      var(--tone, color-mix(in oklab, var(--panel) 80%, var(--ink) 4%));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  figure.photo .ph.placeholder .ph-label{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: var(--panel);
+    padding: 6px 10px;
+    border: 1px solid var(--line);
+  }
+  figure.photo figcaption{
+    margin-top: 14px;
+    /* scales with --fs but at HALF rate: 16→13, 18→14, 20→15 */
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.55;
+    color: var(--mute);
+    display: grid;
+    gap: 6px;
+    max-width: 60ch;
+  }
+  figure.photo figcaption .cap-title{
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 6px);
+  }
+  figure.photo figcaption .cap-caption{
+    font-style: italic;
+    text-wrap: pretty;
+  }
+  figure.photo figcaption .cap-zoom{
+    justify-self: start;
+    margin-top: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: .55;
+    transition: opacity .25s ease, color .25s ease;
+  }
+  figure.photo:hover figcaption .cap-zoom{ opacity: 1; color: var(--ink); }
+
+  /* ---------- abstract (frontmatter "abstract:") ---------- */
+  .ttl:has(+ .abstract){ margin-bottom: 20px; }
+  .abstract{
+    margin: 0 0 56px;
+    max-width: min(var(--body-ch, 48ch), 100%);
+    color: color-mix(in oklab, var(--ink) 78%, var(--bg));
+    font-size: calc(var(--fs, 14px) * 1.2);
+    line-height: 1.4;
+    text-wrap: pretty;
+  }
+
+  /* ---------- mermaid diagrams ---------- */
+  figure.diagram{
+    margin: 12px 0 36px;
+    padding: 8px 0;
+    border: none;
+    background: transparent;
+    overflow-x: auto;
+  }
+  figure.diagram pre.mermaid{
+    margin: 0;
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    color: var(--mute);
+    white-space: pre;
+  }
+  figure.diagram pre.mermaid[data-rendered]{
+    display: flex;
+    justify-content: safe center; /* plain center clips the left edge of an overflowing diagram */
+    white-space: normal;
+  }
+  figure.diagram svg{ width: 100%; height: auto; background: transparent !important; }
+
+  /* ---------- code blocks (IDE-style) ---------- */
+  figure.ide{
+    margin: 12px 0 36px; /* + the preceding paragraph's 1.2em ≈ 36px above */
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--panel);
+    color: var(--ink);
+    font-family: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: calc(var(--fs, 14px) / 2 + 5px); /* 16→13, 18→14, 20→15 */
+    line-height: 1.7;
+  }
+  figure.ide .ide-head{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--line);
+    background: color-mix(in oklab, var(--bg) 55%, var(--ink) 5%);
+    font-size: 11px;
+    letter-spacing: 0.02em;
+    color: var(--mute);
+  }
+  figure.ide .ide-head .file{ color: var(--ink); }
+  figure.ide .ide-head .dot{
+    display: inline-block; width: 6px; height: 6px; border-radius: 50%;
+    background: var(--mute); opacity: .55;
+  }
+  figure.ide .ide-head .lang{
+    margin-left: auto;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    font-size: 9.5px;
+  }
+  figure.ide .ide-body{
+    overflow-x: auto;
+    padding: 12px 0;
+    /* one shared column as wide as the longest line (never narrower than the
+       box), so every row's stripe reaches the end when scrolled */
+    display: grid;
+    grid-template-columns: minmax(max-content, 1fr);
+  }
+  figure.ide .ln{
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    --row-bg: transparent;
+    background: var(--row-bg);
+    min-width: max-content;
+  }
+  figure.ide .ln:nth-child(even){ --row-bg: color-mix(in oklab, var(--panel) 98%, var(--ink) 2%); }
+  figure.ide .ln:hover{ --row-bg: color-mix(in oklab, var(--ink) 5%, transparent); }
+  figure.ide .num{
+    position: sticky;
+    left: 0;
+    /* opaque: it is sticky, so scrolled code passes underneath it */
+    background: linear-gradient(var(--row-bg), var(--row-bg)), var(--panel);
+    text-align: right;
+    padding: 0 14px 0 8px;
+    color: color-mix(in oklab, var(--mute) 50%, var(--panel));
+    user-select: none;
+    font-variant-numeric: tabular-nums;
+    border-right: 1px solid color-mix(in oklab, var(--line) 60%, transparent);
+    z-index: 1;
+  }
+  figure.ide .src{
+    padding: 0 18px 0 16px;
+    white-space: pre;
+  }
+  /* syntax tokens — palette-driven where possible */
+  figure.ide .t-c{ color: color-mix(in oklab, var(--ink) 40%, transparent); font-style: italic; }
+  figure.ide .t-s{ color: oklch(0.50 0.10 145); }       /* string — moss green */
+  figure.ide .t-k{ color: var(--ink); font-weight: 600; }
+  figure.ide .t-n{ color: oklch(0.55 0.10 60); }        /* number — warm brown */
+  figure.ide .t-v{ color: oklch(0.50 0.13 250); }       /* identifier — steel blue */
+  figure.ide .t-t{ color: oklch(0.50 0.10 295); }       /* type — soft violet */
+
+  /* ---------- prev/next ---------- */
+  .pager{
+    margin-top: 96px;
+    padding-top: 28px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .pager a{
+    display: block;
+    color: var(--mute);
+    font-size: var(--fs, 14px);
+    transition: color .35s ease, transform .4s cubic-bezier(.2,.7,.2,1);
+  }
+  .pager a:hover{ color: var(--ink); }
+  .pager .label{
+    display: block;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+    opacity: .6;
+  }
+  .pager .next{ text-align: right; }
+  .pager .prev:hover{ transform: translateX(-4px); }
+  .pager .next:hover{ transform: translateX(4px); }
+  .pager .empty{ visibility: hidden; }
+
+  /* ---------- right pane (identity + about) ---------- */
+  .who .name{ font-weight: 500; font-size: var(--fs, 14px); }
+  .who .role{ font-weight: 400; font-size: var(--fs, 14px); color: var(--mute); }
+  /* the word of the role line standing for this article's tag, in full ink */
+  .who .role .role-word.on{ color: var(--ink); }
+
+  .about{
+    max-width: 38ch;
+    font-size: var(--fs, 14px);
+    line-height: var(--lh, 1.55);
+  }
+  .about p{ margin: 0 0 16px; }
+  .about p:last-child{ margin-bottom: 0; }
+  .about .email{ display: inline-block; margin-top: 28px; position: relative; }
+  .about .email::after{
+    content:""; position:absolute; left:0; right:0; bottom:1px;
+    height:1px; background:currentColor; opacity:.35;
+    transition: opacity .35s ease;
+  }
+  .about .email:hover::after{ opacity: 1; }
+
+  /* ---------- entry stagger ---------- */
+  .fade > *{
+    opacity: 0;
+    transform: translateY(8px);
+    animation: rise .7s cubic-bezier(.2,.7,.2,1) forwards;
+  }
+  .fade > *:nth-child(1){ animation-delay: 20ms }
+  .fade > *:nth-child(2){ animation-delay: 100ms }
+  .fade > *:nth-child(3){ animation-delay: 180ms }
+  .fade > *:nth-child(4){ animation-delay: 260ms }
+  .fade > *:nth-child(5){ animation-delay: 340ms }
+  @keyframes rise{ to{ opacity:1; transform:none } }
+
+  /* ---------- fullscreen modal ---------- */
+  .modal[hidden]{ display:none; }
+  .modal{
+    position: fixed; inset: 0;
+    z-index: 1000;
+    display: grid;
+    place-items: center;
+    cursor: zoom-out;
+  }
+  /* explicit positive stacking: without it Chrome drops the backdrop blur
+     once the scrim's fade-in transition ends (blurred, then sharp again) */
+  .modal .scrim{
+    position: absolute; inset: 0;
+    z-index: 1;
+    background: var(--scrim-bg, rgba(0,0,0,0.72));
+    opacity: 0;
+    transition: opacity .35s ease;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .modal.open .scrim{ opacity: 1; }
+  .modal-inner{
+    position: relative;
+    z-index: 2;
+    width: min(1400px, 94vw);
+    height: min(820px, 88vh);
+    display: grid;
+    grid-template-columns: 1.6fr 1fr;
+    background: var(--panel);
+    box-shadow: 0 40px 80px -20px rgba(0,0,0,.4);
+    opacity: 0;
+    transform: translateY(12px) scale(.985);
+    transition: opacity .45s cubic-bezier(.2,.7,.2,1), transform .55s cubic-bezier(.2,.7,.2,1);
+    cursor: default;
+  }
+  .modal.open .modal-inner{ opacity: 1; transform: none; }
+
+  .modal-img{
+    background: color-mix(in oklab, var(--bg) 92%, var(--ink) 6%);
+    overflow: hidden;
+    position: relative;
+  }
+  .modal-img .ph:has(img){ cursor: zoom-in; }
+  .modal-img.panning .ph{ cursor: none; }
+  .modal-img .pan-hint{
+    position: absolute;
+    left: 14px; bottom: 14px;
+    z-index: 3;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink);
+    background: color-mix(in oklab, var(--panel) 86%, transparent);
+    padding: 6px 9px;
+    border: 1px solid var(--line);
+    pointer-events: none;
+    opacity: 0;
+    transform: translateY(4px);
+    transition: opacity .35s ease, transform .35s ease;
+  }
+  .modal-img:hover .pan-hint{ opacity: 1; transform: none; }
+  .modal-img.panning .pan-hint{
+    opacity: 1; transform: none;
+    background: var(--ink);
+    color: var(--panel);
+    border-color: var(--ink);
+  }
+  .modal-img .pan-cursor{
+    position: absolute;
+    width: 26px; height: 26px;
+    border: 1px solid var(--panel);
+    box-shadow: 0 0 0 1px rgba(0,0,0,.35);
+    border-radius: 50%;
+    pointer-events: none;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    transition: opacity .2s ease;
+    z-index: 4;
+    mix-blend-mode: difference;
+  }
+  .modal-img.panning .pan-cursor{ opacity: 1; }
+  .modal-img .ph{
+    width: 100%; height: 100%;
+    display: flex; align-items:center; justify-content:center;
+  }
+  .modal-img .ph picture{ display: contents; }
+  .modal-img .ph.placeholder{
+    background:
+      repeating-linear-gradient(
+        135deg,
+        color-mix(in oklab, var(--ink) 5%, transparent) 0 1px,
+        transparent 1px 14px
+      ),
+      var(--tone, color-mix(in oklab, var(--panel) 80%, var(--ink) 4%));
+  }
+  .modal-img .ph.placeholder .ph-label{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    background: var(--panel);
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+  }
+  .modal-img img{
+    width: 100%; height: 100%; object-fit: contain;
+    object-position: 50% 50%;
+    background: transparent;
+    transition: object-position .12s linear;
+  }
+  .modal-img.panning img{
+    object-fit: cover;
+    transition: none;
+  }
+
+  .modal-meta{
+    padding: 56px 56px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--panel);
+    color: var(--ink);
+  }
+  .modal-meta .eyebrow{
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    margin-bottom: 24px;
+  }
+  .modal-meta h2{
+    font-weight: 500;
+    font-size: calc(var(--fs, 14px) / 2 + 14px); /* 16→22, 20→24 */
+    line-height: 1.25;
+    margin: 0 0 16px;
+    letter-spacing: -0.005em;
+    text-wrap: balance;
+  }
+  .modal-meta .caption{
+    margin: 0 0 24px;
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 7px); /* 16→15, 18→16, 20→17 */
+    line-height: 1.55;
+    font-style: italic;
+  }
+  .modal-meta .desc{
+    margin: 0 0 36px;
+    color: var(--ink);
+    font-size: calc(var(--fs, 14px) / 2 + 7px);
+    line-height: 1.65;
+  }
+  .modal-meta .desc p{
+    margin: 0 0 1em;
+    text-wrap: pretty;
+  }
+  .modal-meta .desc p:last-child{ margin-bottom: 0; }
+  .modal-meta dl.tech{
+    margin: auto 0 0;
+    padding-top: 24px;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: auto 1fr;
+    column-gap: 24px;
+    row-gap: 10px;
+    font-size: 12.5px;
+  }
+  .modal-meta dl.tech dt{
+    color: var(--mute);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-size: 10.5px;
+    padding-top: 2px;
+  }
+  .modal-meta dl.tech dd{ margin: 0; }
+
+  @media (max-width: 1024px){
+    .modal-inner{
+      grid-template-columns: 1fr;
+      grid-template-rows: minmax(180px, 42vh) 1fr;
+      width: 94vw; height: 92vh;
+    }
+    .modal-meta{ padding: 24px; }
+    .modal-meta h2{ font-size: 20px; }
+    .modal-meta dl.tech{ margin-top: 16px; }
+  }
+
+  /* ---------- audio player (:::audio block) ---------- */
+  figure.audio{
+    margin: 30px 0 40px;
+    padding: 0;
+    display: block;
+    color: var(--ink);
+  }
+  figure.audio .au-card{
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: color-mix(in oklab, var(--bg) 42%, var(--panel));
+    padding: 20px 22px 12px;
+  }
+  figure.audio .au-head{
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+  figure.audio .au-kicker{
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-kicker span:first-child{ color: color-mix(in oklab, var(--ink) 72%, transparent); }
+  figure.audio .au-title{
+    font-family: var(--title-font, var(--sans));
+    font-weight: 500;
+    font-size: calc(var(--fs, 14px) * 1.5);
+    line-height: 1.18;
+    letter-spacing: 0;
+    text-wrap: balance;
+  }
+  figure.audio .au-transport{ display: block; }
+  figure.audio .au-wave{
+    position: relative;
+    height: 104px;
+    margin: 0 -4px;
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-wave canvas{
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  figure.audio .au-wave:focus-visible{
+    outline: 1.5px solid var(--ink);
+    outline-offset: 3px;
+  }
+  figure.audio .au-cursor{
+    position: absolute;
+    top: -2px; bottom: -2px;
+    width: 1px;
+    background: color-mix(in oklab, var(--ink) 42%, transparent);
+    pointer-events: none;
+    transform: translateX(-0.5px);
+  }
+  figure.audio .au-bubble{
+    position: absolute;
+    top: -24px;
+    transform: translateX(-50%);
+    padding: 3px 6px 2px;
+    background: var(--ink);
+    color: var(--panel);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.4;
+    white-space: nowrap;
+    pointer-events: none;
+  }
+  figure.audio .au-bar{
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-top: 10px;
+    min-height: 46px;
+  }
+  figure.audio .au-play{
+    flex: none;
+    width: 46px; height: 46px;
+    padding: 0;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background-color .2s ease, color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-play:hover{ background: var(--ink); color: var(--panel); }
+  figure.audio .au-play:focus-visible{ outline: 2px solid var(--ink); outline-offset: 3px; }
+  figure.audio .au-play svg{ width: 15px; height: 15px; fill: currentColor; display: none; }
+  figure.audio .au-play .i-play{ display: block; margin-left: 2px; }
+  figure.audio.is-playing .au-play .i-play{ display: none; }
+  figure.audio.is-playing .au-play .i-pause{ display: block; }
+  figure.audio.is-loading .au-play{ opacity: .55; cursor: progress; }
+  figure.audio .au-time{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12px;
+    letter-spacing: 0.03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    color: var(--ink);
+  }
+  figure.audio .au-time [data-cur]{ display: inline-block; min-width: 3.1ch; }
+  figure.audio .au-time .au-sep, figure.audio .au-time [data-dur]{ color: var(--mute); }
+  figure.audio .au-time .au-sep{ margin: 0 2px; }
+  figure.audio .au-status{
+    margin-left: auto;
+    font-size: 11.5px;
+    line-height: 1.35;
+    color: var(--mute);
+    text-align: right;
+    font-style: italic;
+  }
+  figure.audio.has-error .au-status{ color: var(--ink); }
+  figure.audio .au-native{ width: 100%; display: block; }
+  figure.audio.is-enhanced .au-native{ display: none; }
+  figure.audio:not(.is-enhanced) .au-transport{ display: none; }
+  figure.audio .au-specs{
+    margin: 16px 0 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+  }
+  figure.audio .au-spec{
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    column-gap: 16px;
+    align-items: baseline;
+    padding: 9px 0 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  figure.audio .au-spec:last-child{ border-bottom: 0; padding-bottom: 4px; }
+  figure.audio .au-spec dt{
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  figure.audio .au-spec dd{
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 14px;
+    min-width: 0;
+  }
+  figure.audio .au-val{
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.5;
+    color: color-mix(in oklab, var(--ink) 86%, transparent);
+    overflow-wrap: anywhere;
+    text-wrap: pretty;
+  }
+  figure.audio .au-dl{
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 32px;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 2px;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink);
+    text-decoration: none;
+    transition: background-color .2s ease, color .2s ease, border-color .2s ease;
+    -webkit-tap-highlight-color: transparent;
+  }
+  figure.audio .au-dl svg{ width: 11px; height: 11px; display: block; }
+  figure.audio .au-dl:hover, figure.audio .au-dl:focus-visible{
+    background: var(--ink); color: var(--panel); border-color: var(--ink);
+  }
+  figure.audio .au-dl:focus-visible{ outline: none; }
+  figure.audio figcaption{
+    margin-top: 14px;
+    font-size: calc(var(--fs, 14px) / 2 + 5px);
+    line-height: 1.55;
+    color: var(--mute);
+    max-width: 60ch;
+  }
+  figure.audio figcaption .cap-caption{ font-style: italic; text-wrap: pretty; }
+
+  /* ---------- responsive ---------- */
+  @media (max-width: 1100px){
+    .body{
+      display: block;
+      max-width: min(var(--body-ch, 56ch), 100%);
+    }
+    .body > .sidenote{
+      display: block;
+      margin: -4px 0 18px;
+      padding: 8px 0 0;
+      border-top: 1px solid var(--line);
+      font-size: 12px;
+    }
+  }
+
+  @media (max-width: 1024px){
+    .pane{ padding: 40px clamp(20px, 5vw, 44px) 64px; }
+    .back{ margin-bottom: 32px; }
+    .ttl{ margin-bottom: 32px; }
+    .abstract{ margin-bottom: 32px; }
+    .pager{ margin-top: 64px; grid-template-columns: 1fr; gap: 20px; }
+    .pager .next{ text-align: left; }
+    .pager .next:hover{ transform: translateX(-4px); }
+    figure.photo{ margin: 20px 0 28px; }
+  }
+
+  /* phones: keep the title > heading > abstract > body hierarchy when
+     the title itself shrinks to its 26px floor */
+  @media (max-width: 640px){
+    .body h2{ font-size: calc(var(--fs, 14px) * 1.25); }
+    .body h3{ font-size: calc(var(--fs, 14px) * 1.1); }
+    .abstract{ font-size: calc(var(--fs, 14px) * 1.12); }
+    figure.diagram{ padding: 16px 8px; }
+    figure.audio{ margin: 22px 0 30px; }
+    figure.audio .au-card{ padding: 16px 14px 10px; }
+    figure.audio .au-head{ margin-bottom: 14px; }
+    figure.audio .au-title{ font-size: calc(var(--fs, 14px) * 1.32); }
+    figure.audio .au-wave{ height: 72px; margin: 0 -2px; }
+    figure.audio .au-bar{ gap: 12px; }
+    figure.audio .au-play{ width: 44px; height: 44px; }
+    figure.audio .au-status{ font-size: 11px; }
+    figure.audio .au-spec{ grid-template-columns: 1fr; row-gap: 2px; padding: 9px 0 10px; }
+    figure.audio .au-spec dd{ grid-template-columns: 1fr; row-gap: 9px; justify-items: start; }
+    figure.audio .au-dl{ min-height: 44px; padding: 8px 14px; }
+  }
+
+  @media (max-width: 380px){
+    figure.audio .au-card{ padding: 14px 12px 10px; }
+    figure.audio .au-wave{ height: 64px; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{ animation: none !important; transition: none !important; }
+    .fade > *{ opacity:1; transform:none; }
+  }
+</style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"The lone cherry tree","datePublished":"2018-04-19","inLanguage":"en","description":"For a while I lived in an area where people talked about a lone cherry tree at the edge of a field. I knew of it for a long time, but I had never gone to see it, until the spring of 2018 when I finally decided to pay …","url":"https://centemeri.com/a/the-lone-cherry-tree/","author":{"@type":"Person","name":"vuotogeometrico"},"image":"https://centemeri.com/a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.jpg"}</script>
+</head>
+<body>
+
+<div class="stage">
+
+  <!-- ====================== LEFT — article ====================== -->
+  <section class="pane left">
+    <div class="seam" data-seam>
+      <div class="seam-line">
+        <div class="seam-track"></div>
+        <div class="seam-fill"></div>
+      </div>
+      <div class="seam-ticks"></div>
+    </div>
+    <div class="fade">
+      <a class="back" href="/"><span class="arr">←</span><span>vuotogeometrico</span></a>
+      <div class="meta" id="meta">April 19, 2018</div>
+      <h1 class="ttl" id="ttl">The lone cherry tree</h1>
+
+      <article class="body" id="body">
+<p><span class="sent">For a while I lived in an area where people talked about a lone cherry tree at the edge of a field.</span><span class="sent"> I knew of it for a long time, but I had never gone to see it, until the spring of 2018 when I finally decided to pay it a visit.</span></p>
+<figure class="photo" data-fig="0" style="--ratio:2400/1600"><div class="ph" style="--tone:color-mix(in oklab, var(--bg) 60%, #c8a98a 40%)"><picture><source type="image/avif" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-pathview@640w.avif 640w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1024w.avif 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1600w.avif 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.avif 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><source type="image/webp" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-pathview@640w.webp 640w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1024w.webp 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1600w.webp 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.webp 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><img src="/a/the-lone-cherry-tree/assets/cherry-tree-pathview.jpg" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-pathview@640w.jpg 640w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1024w.jpg 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@1600w.jpg 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-pathview@2200w.jpg 2200w" sizes="(max-width: 1024px) 100vw, 60vw" alt="The tree, from the track" loading="lazy" /></picture></div><figcaption><span class="cap-title">The tree, from the track</span><span class="cap-caption">The cherry tree at the edge of the field, with the dirt track running off to the right.</span><span class="cap-zoom">View ↗</span></figcaption></figure>
+<p><span class="sent">The tree is said to be between 150 and 200 years old, and to be one of the largest wild cherry trees in the region — perhaps in Italy.</span><span class="sent"> Standing near it, that is easy to believe: the trunk is thick and low, and the crown spreads wide enough to fill the sky.</span></p>
+<figure class="photo" data-fig="1" style="--ratio:1920/2400"><div class="ph" style="--tone:color-mix(in oklab, var(--bg) 60%, #9aa893 40%)"><picture><source type="image/avif" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-grassview@640w.avif 640w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1024w.avif 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1600w.avif 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1760w.avif 1760w" sizes="(max-width: 1024px) 100vw, 60vw"><source type="image/webp" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-grassview@640w.webp 640w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1024w.webp 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1600w.webp 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1760w.webp 1760w" sizes="(max-width: 1024px) 100vw, 60vw"><img src="/a/the-lone-cherry-tree/assets/cherry-tree-grassview.jpg" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-grassview@640w.jpg 640w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1024w.jpg 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1600w.jpg 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-grassview@1760w.jpg 1760w" sizes="(max-width: 1024px) 100vw, 60vw" alt="From the grass" loading="lazy" /></picture></div><figcaption><span class="cap-title">From the grass</span><span class="cap-caption">Lying low in the grass, the tree against the evening sky.</span><span class="cap-zoom">View ↗</span></figcaption></figure>
+<p><span class="sent">The tree draws a crowd in spring, and not all of the visitors are well-behaved.</span><span class="sent"> There were other people on the spot that day.</span><span class="sent"> With some patience and a wide lens I managed to isolate the subject from the crowd, framing the blossom against the sky or the field until the people fell outside the frame.</span></p>
+<figure class="photo" data-fig="2" style="--ratio:2400/1600"><div class="ph" style="--tone:color-mix(in oklab, var(--bg) 60%, #98a6b1 40%)"><picture><source type="image/avif" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-branches@640w.avif 640w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1024w.avif 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1600w.avif 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@2200w.avif 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><source type="image/webp" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-branches@640w.webp 640w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1024w.webp 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1600w.webp 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@2200w.webp 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><img src="/a/the-lone-cherry-tree/assets/cherry-tree-branches.jpg" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-branches@640w.jpg 640w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1024w.jpg 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@1600w.jpg 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-branches@2200w.jpg 2200w" sizes="(max-width: 1024px) 100vw, 60vw" alt="Looking up" loading="lazy" /></picture></div><figcaption><span class="cap-title">Looking up</span><span class="cap-caption">Branches and blossom against a pale blue sky.</span><span class="cap-zoom">View ↗</span></figcaption></figure>
+<figure class="photo" data-fig="3" style="--ratio:2400/1600"><div class="ph" style="--tone:color-mix(in oklab, var(--bg) 60%, #c8a98a 40%)"><picture><source type="image/avif" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-closeup@640w.avif 640w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1024w.avif 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1600w.avif 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@2200w.avif 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><source type="image/webp" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-closeup@640w.webp 640w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1024w.webp 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1600w.webp 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@2200w.webp 2200w" sizes="(max-width: 1024px) 100vw, 60vw"><img src="/a/the-lone-cherry-tree/assets/cherry-tree-closeup.jpg" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-closeup@640w.jpg 640w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1024w.jpg 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@1600w.jpg 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-closeup@2200w.jpg 2200w" sizes="(max-width: 1024px) 100vw, 60vw" alt="The trunk and the path" loading="lazy" /></picture></div><figcaption><span class="cap-title">The trunk and the path</span><span class="cap-caption">The low, split trunk where the path bends around the tree.</span><span class="cap-zoom">View ↗</span></figcaption></figure>
+<figure class="photo" data-fig="4" style="--ratio:1920/2400"><div class="ph" style="--tone:color-mix(in oklab, var(--bg) 60%, #c8a98a 40%)"><picture><source type="image/avif" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-stones@640w.avif 640w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1024w.avif 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1600w.avif 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1760w.avif 1760w" sizes="(max-width: 1024px) 100vw, 60vw"><source type="image/webp" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-stones@640w.webp 640w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1024w.webp 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1600w.webp 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1760w.webp 1760w" sizes="(max-width: 1024px) 100vw, 60vw"><img src="/a/the-lone-cherry-tree/assets/cherry-tree-stones.jpg" srcset="/a/the-lone-cherry-tree/assets/cherry-tree-stones@640w.jpg 640w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1024w.jpg 1024w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1600w.jpg 1600w, /a/the-lone-cherry-tree/assets/cherry-tree-stones@1760w.jpg 1760w" sizes="(max-width: 1024px) 100vw, 60vw" alt="Stones at the edge" loading="lazy" /></picture></div><figcaption><span class="cap-title">Stones at the edge</span><span class="cap-caption">A line of stones at the foot of the tree, half hidden in the spring grass.</span><span class="cap-zoom">View ↗</span></figcaption></figure>
+<p><span class="sent">It took me years to go and see a tree that had been there for two centuries.</span><span class="sent"> By the end of the afternoon I understood why the people of the area kept talking about it.</span></p>
+      </article>
+      <nav class="pager" id="pager"><a class="prev" href="/a/consonno-on-damaged-fomapan-100/"><span class="label">← Newer</span><span>Ruins of Consonno on damaged Fomapan 100</span></a><span class="next empty"></span></nav>
+    </div>
+  </section>
+
+  <!-- ====================== RIGHT ====================== -->
+  <aside class="pane right">
+    <canvas class="backdrop photo" aria-hidden="true"></canvas>
+    <div class="top">
+      <a href="/" class="mark" data-mark aria-label="vuotogeometrico"></a>
+      <div class="who">
+        <div class="name">vuotogeometrico</div>
+        <div class="role"><span class="role-word on" data-tag="photography">photography</span>, <span class="role-word" data-tag="software-engineering">software engineering</span>, <span class="role-word" data-tag="random">thoughts</span></div>
+      </div>
+    </div>
+
+    <div class="about">
+      <p>Vuoto geometrico è l&#39;incubo ricorrente della mia dormiveglia infantile. È uno spazio senza confini, in cui una linea retta, seguita con gli occhi, accelera e collassa su sé stessa. O un cerchio che si restringe fino a diventare un punto, o si allarga fino a togliere il respiro.</p>
+      <p>In questo angolo del web cerco di mettere insieme temi fotografici, e ogni tanto rigurgito qualche pensiero sul mondo del software o qualsiasi altra cosa mi passi per la testa.</p>
+      <a class="email" data-email="bW9jLmxpYW1nQHJtdG5jbXNt" data-goatcounter-click="email-click" data-goatcounter-title="Email link">msmcntmr [at] gmail [dot] com</a>
+    </div>
+
+    <div class="pane-tools">
+      <div class="text-size" data-text-size aria-label="Text size">
+        <button type="button" data-size="16" aria-label="Small">A</button>
+        <button type="button" data-size="18" aria-label="Medium">A</button>
+        <button type="button" data-size="20" aria-label="Large">A</button>
+      </div>
+      <span class="sep" aria-hidden="true"></span>
+      <button type="button" class="panel-swap" data-panel-swap aria-label="Swap panel backgrounds" title="Swap panel backgrounds">
+        <span class="half" aria-hidden="true"></span>
+      </button>
+    </div>
+  </aside>
+
+</div>
+
+<!-- ====================== FULLSCREEN IMAGE MODAL ====================== -->
+<div class="modal" id="modal" hidden>
+  <div class="scrim"></div>
+  <div class="modal-inner">
+    <div class="modal-img" id="modal-img"></div>
+    <div class="modal-meta">
+      <div class="eyebrow">Plate</div>
+      <h2 id="m-title">—</h2>
+      <p class="caption" id="m-caption" hidden></p>
+      <div class="desc" id="m-desc" hidden></div>
+      <dl class="tech" id="m-tech"></dl>
+    </div>
+  </div>
+</div>
+
+<!-- ====================== FIGURE DATA ====================== -->
+<script id="figdata" type="application/json">[{"src":"/a/the-lone-cherry-tree/assets/cherry-tree-pathview.jpg","title":"The tree, from the track","caption":"The cherry tree at the edge of the field, with the dirt track running off to the right.","tone":"warm","description":"Seen from the track, the tree is a single mass of blossom, with a bare hedge on one side and open field on the other.\n","tech":{"Camera":"Fujifilm X-T2","Lens":"Fujinon XF 10-24mm f/4 R OIS","Focal length":"17mm","Aperture":"f/8","Shutter":"1/55s","ISO":"200"},"ratio":"2400/1600","img":{"widths":[640,1024,1600,2200],"avif":"/a/the-lone-cherry-tree/assets/cherry-tree-pathview@{w}w.avif","webp":"/a/the-lone-cherry-tree/assets/cherry-tree-pathview@{w}w.webp","fallback":"/a/the-lone-cherry-tree/assets/cherry-tree-pathview@{w}w.jpg"}},{"src":"/a/the-lone-cherry-tree/assets/cherry-tree-grassview.jpg","title":"From the grass","caption":"Lying low in the grass, the tree against the evening sky.","tone":"sage","description":"Taken from almost ground level, with the blades of grass in the foreground. From down here the crown fills the sky and the trunk disappears into it.\n","tech":{"Camera":"Fujifilm X-T2","Lens":"Fujinon XF 10-24mm f/4 R OIS","Focal length":"13mm","Aperture":"f/8","Shutter":"1/40s","ISO":"200"},"ratio":"1920/2400","img":{"widths":[640,1024,1600,1760],"avif":"/a/the-lone-cherry-tree/assets/cherry-tree-grassview@{w}w.avif","webp":"/a/the-lone-cherry-tree/assets/cherry-tree-grassview@{w}w.webp","fallback":"/a/the-lone-cherry-tree/assets/cherry-tree-grassview@{w}w.jpg"}},{"src":"/a/the-lone-cherry-tree/assets/cherry-tree-branches.jpg","title":"Looking up","caption":"Branches and blossom against a pale blue sky.","tone":"cool","description":"Pointing the camera straight up, the branches make a loose lattice across the frame. A few young green leaves are already pushing through among the flowers.\n","tech":{"Camera":"Fujifilm X-T2","Lens":"Fujinon XF 10-24mm f/4 R OIS","Focal length":"24mm","Aperture":"f/8","Shutter":"1/45s","ISO":"200"},"ratio":"2400/1600","img":{"widths":[640,1024,1600,2200],"avif":"/a/the-lone-cherry-tree/assets/cherry-tree-branches@{w}w.avif","webp":"/a/the-lone-cherry-tree/assets/cherry-tree-branches@{w}w.webp","fallback":"/a/the-lone-cherry-tree/assets/cherry-tree-branches@{w}w.jpg"}},{"src":"/a/the-lone-cherry-tree/assets/cherry-tree-closeup.jpg","title":"The trunk and the path","caption":"The low, split trunk where the path bends around the tree.","tone":"warm","description":"The trunk divides a short way above the ground into heavy, low limbs that reach out almost to the ground. The path curves right past it, bare from everyone who stops to look.\n","tech":{"Camera":"Fujifilm X-T2","Lens":"Fujinon XF 10-24mm f/4 R OIS","Focal length":"24mm","Aperture":"f/11","Shutter":"1/17s","ISO":"200"},"ratio":"2400/1600","img":{"widths":[640,1024,1600,2200],"avif":"/a/the-lone-cherry-tree/assets/cherry-tree-closeup@{w}w.avif","webp":"/a/the-lone-cherry-tree/assets/cherry-tree-closeup@{w}w.webp","fallback":"/a/the-lone-cherry-tree/assets/cherry-tree-closeup@{w}w.jpg"}},{"src":"/a/the-lone-cherry-tree/assets/cherry-tree-stones.jpg","title":"Stones at the edge","caption":"A line of stones at the foot of the tree, half hidden in the spring grass.","tone":"warm","description":"A few large stones sit along the edge of the rise, half swallowed by the grass. The blossom hangs low above them.\n","tech":{"Camera":"Fujifilm X-T2","Lens":"Fujinon XF 10-24mm f/4 R OIS","Focal length":"12mm","Aperture":"f/11","Shutter":"0.11s","ISO":"200"},"ratio":"1920/2400","img":{"widths":[640,1024,1600,1760],"avif":"/a/the-lone-cherry-tree/assets/cherry-tree-stones@{w}w.avif","webp":"/a/the-lone-cherry-tree/assets/cherry-tree-stones@{w}w.webp","fallback":"/a/the-lone-cherry-tree/assets/cherry-tree-stones@{w}w.jpg"}}]</script>
+<script src="/assets/article.js"></script>
+
+
+<script src="/assets/photo.js"></script>
+<script data-goatcounter="https://vuotogeometrico.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+
+</body>
+</html>
